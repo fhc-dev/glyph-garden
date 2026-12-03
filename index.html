@@ -3695,32 +3695,99 @@
     REST_ALPHA: 0.65,          // 눈 쉬는 모드에서의 밝기 비율
     REST_SPEED: 0.6,           // 눈 쉬는 모드에서의 빠르기 비율
     MAX_COLS: 30,              // 별자리 그림의 최대 크기(칸)
-    MAX_ROWS: 9
+    MAX_ROWS: 9,
+    MIN_ALT: 15                // 중심의 고도(도)가 이 이상인 별자리만 보여 준다
   };
-  // 별의 자리는 대강의 적경(시)과 적위(도)다. 외워 둔 값으로 적었고, 그림으로 알아볼 만큼만 맞으면 된다
+  // 별자리 자료: 별은 HIP 번호(id), 적경·적위(도, J2000), 밝기(vmag). 선은 별 번호의 짝.
+  // 출처: d3-celestial / XHIP, https://github.com/ofrohn/d3-celestial
+  // 라이선스: BSD-3-Clause, Copyright (c) 2015 Olaf Frohn
   const CONSTELLATIONS = [
     { ko: '북두칠성', latin: 'Ursa Major',
-      stars: [[11.06, 61.75], [11.03, 56.38], [11.90, 53.69], [12.26, 57.03], [12.90, 55.96], [13.40, 54.93], [13.79, 49.31]],
-      lines: [[0, 1], [1, 2], [2, 3], [3, 0], [3, 4], [4, 5], [5, 6]] },
+      stars: [
+        {id:53910,ra_deg:165.4603,dec_deg:56.3824,vmag:2.34}, {id:54061,ra_deg:165.932,dec_deg:61.751,vmag:1.81},
+        {id:58001,ra_deg:178.4577,dec_deg:53.6948,vmag:2.41}, {id:59774,ra_deg:183.8565,dec_deg:57.0326,vmag:3.32},
+        {id:62956,ra_deg:193.5073,dec_deg:55.9598,vmag:1.76}, {id:65378,ra_deg:200.9814,dec_deg:54.9254,vmag:2.23},
+        {id:67301,ra_deg:206.8852,dec_deg:49.3133,vmag:1.85}
+      ],
+      lines: [
+        [53910,54061], [53910,58001], [54061,59774], [58001,59774], [59774,62956], [62956,65378],
+        [65378,67301]
+      ] },
     { ko: '오리온자리', latin: 'Orion',
-      stars: [[5.92, 7.41], [5.42, 6.35], [5.68, -1.94], [5.60, -1.20], [5.53, -0.30], [5.80, -9.67], [5.24, -8.20]],
-      lines: [[0, 1], [0, 2], [1, 4], [2, 3], [3, 4], [2, 5], [4, 6], [5, 6]] },
+      stars: [
+        {id:22449,ra_deg:72.46,dec_deg:6.9613,vmag:3.19}, {id:22509,ra_deg:72.653,dec_deg:8.9002,vmag:4.35},
+        {id:22549,ra_deg:72.8015,dec_deg:5.6051,vmag:3.68}, {id:22797,ra_deg:73.5629,dec_deg:2.4407,vmag:3.71},
+        {id:22845,ra_deg:73.7239,dec_deg:10.1508,vmag:4.64}, {id:22957,ra_deg:74.0928,dec_deg:13.5145,vmag:4.06},
+        {id:23123,ra_deg:74.6371,dec_deg:1.714,vmag:4.47}, {id:23607,ra_deg:76.1423,dec_deg:15.4041,vmag:4.65},
+        {id:24010,ra_deg:77.4248,dec_deg:15.5972,vmag:4.81}, {id:24436,ra_deg:78.6345,dec_deg:-8.2016,vmag:0.18},
+        {id:25281,ra_deg:81.1192,dec_deg:-2.3971,vmag:3.35}, {id:25336,ra_deg:81.2828,dec_deg:6.3497,vmag:1.64},
+        {id:25930,ra_deg:83.0017,dec_deg:-0.2991,vmag:2.25}, {id:26207,ra_deg:83.7845,dec_deg:9.9342,vmag:3.39},
+        {id:26311,ra_deg:84.0534,dec_deg:-1.2019,vmag:1.69}, {id:26727,ra_deg:85.1897,dec_deg:-1.9426,vmag:1.74},
+        {id:27366,ra_deg:86.9391,dec_deg:-9.6696,vmag:2.07}, {id:27913,ra_deg:88.5958,dec_deg:20.2762,vmag:4.39},
+        {id:27989,ra_deg:88.7929,dec_deg:7.4071,vmag:0.45}, {id:28614,ra_deg:90.5958,dec_deg:9.6473,vmag:4.12},
+        {id:28716,ra_deg:90.9799,dec_deg:20.1385,vmag:4.64}, {id:29038,ra_deg:91.893,dec_deg:14.7685,vmag:4.42},
+        {id:29426,ra_deg:92.985,dec_deg:14.2088,vmag:4.45}
+      ],
+      lines: [
+        [22449,22509], [22449,22549], [22509,22845], [22549,22797], [22797,23123], [22845,22957],
+        [22845,25336], [22957,23607], [23607,24010], [24436,25281], [25281,25930], [25336,25930],
+        [25336,26207], [25336,27989], [25930,26311], [26207,27989], [26311,26727], [26727,27366],
+        [26727,27989], [27913,28716], [27913,29038], [27989,28614], [28614,29426], [28716,29426]
+      ] },
     { ko: '카시오페이아자리', latin: 'Cassiopeia',
-      stars: [[0.15, 59.15], [0.68, 56.54], [0.95, 60.72], [1.43, 60.24], [1.91, 63.67]],
-      lines: [[0, 1], [1, 2], [2, 3], [3, 4]] },
+      stars: [
+        {id:746,ra_deg:2.2945,dec_deg:59.1498,vmag:2.28}, {id:3179,ra_deg:10.1268,dec_deg:56.5373,vmag:2.24},
+        {id:4427,ra_deg:14.1772,dec_deg:60.7167,vmag:2.15}, {id:6686,ra_deg:21.454,dec_deg:60.2353,vmag:2.66},
+        {id:8886,ra_deg:28.5989,dec_deg:63.6701,vmag:3.35}
+      ],
+      lines: [
+        [746,3179], [3179,4427], [4427,6686], [6686,8886]
+      ] },
     { ko: '백조자리', latin: 'Cygnus',
-      stars: [[20.69, 45.28], [20.37, 40.26], [19.51, 27.96], [20.77, 33.97], [19.75, 45.13]],
-      lines: [[0, 1], [1, 2], [4, 1], [1, 3]] },
+      stars: [
+        {id:94779,ra_deg:289.2757,dec_deg:53.3685,vmag:3.8}, {id:95853,ra_deg:292.4265,dec_deg:51.7298,vmag:3.76},
+        {id:95947,ra_deg:292.6803,dec_deg:27.9597,vmag:3.05}, {id:97165,ra_deg:296.2437,dec_deg:45.1308,vmag:2.86},
+        {id:98110,ra_deg:299.0765,dec_deg:35.0834,vmag:3.89}, {id:100453,ra_deg:305.5571,dec_deg:40.2567,vmag:2.23},
+        {id:102098,ra_deg:310.358,dec_deg:45.2803,vmag:1.25}, {id:102488,ra_deg:311.5528,dec_deg:33.9703,vmag:2.48},
+        {id:104732,ra_deg:318.2341,dec_deg:30.2269,vmag:3.21}
+      ],
+      lines: [
+        [94779,95853], [95853,97165], [95947,98110], [97165,100453], [98110,100453], [100453,102098],
+        [100453,102488], [102488,104732]
+      ] },
     { ko: '거문고자리', latin: 'Lyra',
-      stars: [[18.62, 38.78], [18.74, 39.6], [18.75, 37.6], [18.91, 36.9], [18.98, 32.69], [18.83, 33.36]],
-      lines: [[0, 1], [0, 2], [2, 3], [3, 4], [4, 5], [5, 2]] },
+      stars: [
+        {id:91262,ra_deg:279.2347,dec_deg:38.7837,vmag:0.03}, {id:91926,ra_deg:281.0949,dec_deg:39.6127,vmag:4.59},
+        {id:91971,ra_deg:281.1932,dec_deg:37.6051,vmag:4.34}, {id:92420,ra_deg:282.52,dec_deg:33.3627,vmag:3.52},
+        {id:92791,ra_deg:283.6262,dec_deg:36.8986,vmag:4.22}, {id:93194,ra_deg:284.7359,dec_deg:32.6896,vmag:3.25}
+      ],
+      lines: [
+        [91262,91926], [91262,91971], [91926,91971], [91971,92420], [91971,92791], [92420,93194],
+        [92791,93194]
+      ] },
     { ko: '전갈자리', latin: 'Scorpius',
-      stars: [[16.09, -19.81], [16.01, -22.62], [15.98, -26.11], [16.49, -26.43], [16.60, -28.22], [16.84, -34.29],
-              [16.86, -38.05], [16.90, -42.36], [17.20, -43.24], [17.62, -43.00], [17.79, -40.13], [17.71, -39.03], [17.56, -37.10]],
-      lines: [[0, 1], [1, 2], [1, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 10], [10, 11], [11, 12]] },
+      stars: [
+        {id:78265,ra_deg:239.713,dec_deg:-26.1141,vmag:2.89}, {id:78401,ra_deg:240.0834,dec_deg:-22.6217,vmag:2.29},
+        {id:78820,ra_deg:241.3593,dec_deg:-19.8055,vmag:2.56}, {id:80112,ra_deg:245.2972,dec_deg:-25.5928,vmag:2.9},
+        {id:80763,ra_deg:247.3519,dec_deg:-26.432,vmag:1.06}, {id:81266,ra_deg:248.9706,dec_deg:-28.216,vmag:2.82},
+        {id:82396,ra_deg:252.5409,dec_deg:-34.2932,vmag:2.29}, {id:82514,ra_deg:252.9676,dec_deg:-38.0474,vmag:3},
+        {id:82729,ra_deg:253.6459,dec_deg:-42.3613,vmag:3.62}, {id:84143,ra_deg:258.0383,dec_deg:-43.2392,vmag:3.32},
+        {id:85927,ra_deg:263.4022,dec_deg:-37.1038,vmag:1.62}, {id:86228,ra_deg:264.3297,dec_deg:-42.9978,vmag:1.86},
+        {id:86670,ra_deg:265.622,dec_deg:-39.03,vmag:2.39}, {id:87073,ra_deg:266.8962,dec_deg:-40.127,vmag:2.99}
+      ],
+      lines: [
+        [78265,78401], [78401,78820], [78401,80112], [80112,80763], [80763,81266], [81266,82396],
+        [82396,82514], [82514,82729], [82729,84143], [84143,86228], [85927,86670], [86228,87073],
+        [86670,87073]
+      ] },
     { ko: '남십자자리', latin: 'Crux',
-      stars: [[12.44, -63.10], [12.52, -57.11], [12.80, -59.69], [12.25, -58.75]],
-      lines: [[0, 1], [2, 3]] }
+      stars: [
+        {id:59747,ra_deg:183.7863,dec_deg:-58.7489,vmag:2.79}, {id:60718,ra_deg:186.6496,dec_deg:-63.0991,vmag:0.77},
+        {id:61084,ra_deg:187.7915,dec_deg:-57.1132,vmag:1.59}, {id:62434,ra_deg:191.9303,dec_deg:-59.6888,vmag:1.25}
+      ],
+      lines: [
+        [59747,62434], [60718,61084]
+      ] }
   ];
   let skyOn = true;                        // [ sky: on ] 버튼
   let skyNight = null;                     // 시험용: true/false면 시계와 상관없이 밤/낮으로 본다
@@ -3728,6 +3795,87 @@
   let skyWait = SKY.FIRST_PAUSE_MS;        // 다음 별자리까지 남은 시간
   let skyLast = -1, lastSkyTick = 0;
   let skyLayer = null, skyCtx = null;      // 별자리를 그려 두는 작은 층 (크기는 한 번만 잡는다)
+
+  // ---- 관측지: 브라우저의 시간대로 대강 정한다 (위치 권한은 쓰지 않는다). 주소의 ?lat= &lon= 이 앞선다 ----
+  const ZONE_PLACES = {                    // 시간대: [위도, 경도(동쪽이 +)]
+    'America/New_York': [40.7,-74], 'America/Chicago': [41.9,-87.6], 'America/Denver': [39.7,-105], 'America/Phoenix': [33.4,-112.1],
+    'America/Los_Angeles': [34.1,-118.2], 'America/Anchorage': [61.2,-149.9], 'Pacific/Honolulu': [21.3,-157.9], 'America/Halifax': [44.6,-63.6],
+    'America/Toronto': [43.7,-79.4], 'America/Vancouver': [49.3,-123.1], 'America/Mexico_City': [19.4,-99.1], 'America/Bogota': [4.7,-74.1],
+    'America/Lima': [-12,-77], 'America/Santiago': [-33.4,-70.7], 'America/Sao_Paulo': [-23.6,-46.6], 'America/Argentina/Buenos_Aires': [-34.6,-58.4],
+    'America/Buenos_Aires': [-34.6,-58.4], 'Atlantic/Reykjavik': [64.1,-21.9], 'Europe/London': [51.5,-0.1], 'Europe/Dublin': [53.3,-6.3],
+    'Europe/Lisbon': [38.7,-9.1], 'Europe/Paris': [48.9,2.4], 'Europe/Amsterdam': [52.4,4.9], 'Europe/Berlin': [52.5,13.4],
+    'Europe/Madrid': [40.4,-3.7], 'Europe/Rome': [41.9,12.5], 'Europe/Stockholm': [59.3,18.1], 'Europe/Warsaw': [52.2,21],
+    'Europe/Athens': [38,23.7], 'Europe/Istanbul': [41,29], 'Europe/Kyiv': [50.5,30.5], 'Europe/Kiev': [50.5,30.5],
+    'Europe/Moscow': [55.8,37.6], 'Africa/Casablanca': [33.6,-7.6], 'Africa/Cairo': [30,31.2], 'Africa/Johannesburg': [-26.2,28],
+    'Africa/Lagos': [6.5,3.4], 'Africa/Nairobi': [-1.3,36.8], 'Asia/Jerusalem': [31.8,35.2], 'Asia/Riyadh': [24.7,46.7],
+    'Asia/Tehran': [35.7,51.4], 'Asia/Dubai': [25.2,55.3], 'Asia/Karachi': [24.9,67], 'Asia/Kolkata': [22.6,88.4],
+    'Asia/Calcutta': [22.6,88.4], 'Asia/Dhaka': [23.8,90.4], 'Asia/Bangkok': [13.8,100.5], 'Asia/Ho_Chi_Minh': [10.8,106.7],
+    'Asia/Jakarta': [-6.2,106.8], 'Asia/Singapore': [1.4,103.8], 'Asia/Hong_Kong': [22.3,114.2], 'Asia/Shanghai': [31.2,121.5],
+    'Asia/Taipei': [25,121.6], 'Asia/Manila': [14.6,121], 'Asia/Seoul': [37.6,127], 'Asia/Tokyo': [35.7,139.7],
+    'Australia/Perth': [-32,115.9], 'Australia/Adelaide': [-34.9,138.6], 'Australia/Brisbane': [-27.5,153], 'Australia/Sydney': [-33.9,151.2],
+    'Australia/Melbourne': [-37.8,145], 'Pacific/Auckland': [-36.8,174.8]
+  };
+  function validDeg(v, limit) { return typeof v === 'number' && isFinite(v) && Math.abs(v) <= limit; }
+  function defaultPlace() {
+    let zone = '';
+    try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { zone = ''; }
+    // 모르는 시간대: 북위 38도, 경도는 UTC와의 시차 × 15도
+    const known = Object.prototype.hasOwnProperty.call(ZONE_PLACES, zone) ? ZONE_PLACES[zone] : null;
+    const place = known ? { lat: known[0], lon: known[1] }
+      : { lat: 38, lon: clamp(-new Date().getTimezoneOffset() / 60 * 15, -180, 180) };
+    const query = new URLSearchParams(window.location.search);
+    [['lat', 90], ['lon', 180]].forEach(function (k) {
+      const text = (query.get(k[0]) || '').trim();
+      if (text !== '' && validDeg(Number(text), k[1])) place[k[0]] = Number(text);     // 잘못된 값은 조용히 무시
+    });
+    return place;
+  }
+  const skyHome = defaultPlace();
+  let skyPlace = skyHome;                  // __ascii.sky.setLocation으로 바꾼 곳
+  let skyTime = null;                      // __ascii.sky.setTime으로 고정한 시각(ms). null이면 지금
+
+  // ---- 천문 계산 (tools/check-sky.mjs와 같은 식): 율리우스일 → GMST → LST → 시간각 → 고도·방위각 ----
+  const D2R = Math.PI / 180, R2D = 180 / Math.PI;
+  function skyMoment() {
+    const jd = (skyTime === null ? Date.now() : skyTime) / 86400000 + 2440587.5, T = (jd - 2451545.0) / 36525;
+    const gmst = ((280.46061837 + 360.98564736629 * (jd - 2451545.0) + 0.000387933 * T * T) % 360 + 360) % 360;
+    return { T: T, lst: ((gmst + skyPlace.lon) % 360 + 360) % 360, lat: skyPlace.lat };
+  }
+  // 별 하나의 지평 좌표 단위 벡터 [북, 동, 위]. J2000 좌표에 세차(IAU 1976)를 먼저 적용한다
+  function starVector(st, m) {
+    const T = m.T, ra = st.ra_deg * D2R, dec = st.dec_deg * D2R;
+    const z = (2306.2181 * T + 1.09468 * T * T) / 3600 * D2R, th = (2004.3109 * T - 0.42665 * T * T) / 3600 * D2R;
+    const ze = (2306.2181 * T + 0.30188 * T * T) / 3600 * D2R;
+    const A = Math.cos(dec) * Math.sin(ra + z);
+    const B = Math.cos(th) * Math.cos(dec) * Math.cos(ra + z) - Math.sin(th) * Math.sin(dec);
+    const C = Math.sin(th) * Math.cos(dec) * Math.cos(ra + z) + Math.cos(th) * Math.sin(dec);
+    const H = m.lst * D2R - (Math.atan2(A, B) + ze), d = Math.asin(C), f = m.lat * D2R;
+    return [Math.sin(d) * Math.cos(f) - Math.cos(d) * Math.sin(f) * Math.cos(H),
+            -Math.cos(d) * Math.sin(H),
+            Math.sin(d) * Math.sin(f) + Math.cos(d) * Math.cos(f) * Math.cos(H)];
+  }
+  function toAltAz(v) {
+    return { alt: Math.atan2(v[2], Math.hypot(v[0], v[1])) * R2D, az: (Math.atan2(v[1], v[0]) * R2D + 360) % 360 };
+  }
+  // 별자리의 별들과 중심(단위 벡터의 평균)의 고도·방위각
+  function skyLocate(con, m) {
+    const sum = [0, 0, 0];
+    const stars = con.stars.map(function (st) {
+      const v = starVector(st, m);
+      sum[0] += v[0]; sum[1] += v[1]; sum[2] += v[2];
+      return toAltAz(v);
+    });
+    return { stars: stars, centre: toAltAz(sum) };
+  }
+  // 시험용 목록: 중심의 고도가 minAlt 이상인 별자리 (도, 소수 첫째 자리)
+  function skyList(minAlt) {
+    const m = skyMoment(), out = [];
+    for (const con of CONSTELLATIONS) {
+      const c = skyLocate(con, m).centre;
+      if (c.alt >= minAlt) out.push({ latin: con.latin, ko: con.ko, altitude: Math.round(c.alt * 10) / 10, azimuth: Math.round(c.az * 10) / 10 % 360 });
+    }
+    return out;
+  }
 
   function skyIsNight() { return skyNight !== null ? skyNight : dayLight < SKY.NIGHT; }
   function resetSky() { sky = null; skyLayer = null; skyWait = SKY.FIRST_PAUSE_MS; }
@@ -3754,17 +3902,26 @@
     if (!skyOn || !skyIsNight() || cols === 0) return false;
     const room = skyRoom();
     if (!room) return false;
-    let idx = Math.floor(Math.random() * CONSTELLATIONS.length);
-    if (idx === skyLast) idx = (idx + 1) % CONSTELLATIONS.length;
+    // 지금 이곳의 하늘에 충분히 높이 떠 있는 것 가운데서 고른다. 방금 것은 빼되, 그것뿐이면 다시 보여 준다
+    const moment = skyMoment();
+    const up = [];
+    CONSTELLATIONS.forEach(function (c, i) {
+      const at = skyLocate(c, moment);
+      if (at.centre.alt >= SKY.MIN_ALT) up.push({ index: i, at: at });
+    });
+    if (up.length === 0) return false;
+    const others = up.filter(function (u) { return u.index !== skyLast; });
+    const pool = others.length > 0 ? others : up;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    const idx = pick.index;
     skyLast = idx;
     const con = CONSTELLATIONS[idx];
 
-    // 하늘의 좌표를 화면에 편다: 오른쪽이 서쪽(적경이 작아지는 쪽), 위가 북쪽
-    let ra0 = 0, dec0 = 0;
-    for (const st of con.stars) { ra0 += st[0]; dec0 += st[1]; }
-    ra0 /= con.stars.length; dec0 /= con.stars.length;
-    const flat = con.stars.map(function (st) {
-      return { x: -(st[0] - ra0) * 15 * Math.cos(dec0 * Math.PI / 180), y: -(st[1] - dec0) };
+    // 그쪽 하늘을 바라본 모습으로 편다: 오른쪽이 방위각이 커지는 쪽, 위가 고도가 높은 쪽 (중심에 접한 평면)
+    const centre = pick.at.centre, shrink = Math.cos(centre.alt * D2R);
+    const flat = pick.at.stars.map(function (st) {
+      const dAz = ((st.az - centre.az) % 360 + 540) % 360 - 180;
+      return { x: dAz * shrink, y: -(st.alt - centre.alt) };
     });
     let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
     for (const p of flat) { minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x); minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y); }
@@ -3777,8 +3934,9 @@
     });
     // 선의 점들: 별에서 조금 떨어져 시작하고 끝난다 (별이 묻히지 않게)
     const lineDots = [];
+    const byId = new Map(con.stars.map(function (st, i) { return [st.id, stars[i]]; }));
     for (const ln of con.lines) {
-      const a = stars[ln[0]], b = stars[ln[1]];
+      const a = byId.get(ln[0]), b = byId.get(ln[1]);
       const len = Math.hypot(b.x - a.x, b.y - a.y);
       if (len <= SKY.STAR_GAP * 2 + 1) continue;
       const ux = (b.x - a.x) / len, uy = (b.y - a.y) / len, g = SKY.STAR_GAP;
@@ -3805,9 +3963,11 @@
     skyCtx.textAlign = 'left';
     skyCtx.textBaseline = 'middle';
     skyCtx.fillStyle = COLOR.muted;
-    skyCtx.fillText(con.ko + ' · ' + con.latin, cellW / 2, (usedRows + 1.5) * CELL_H);
+    const label = con.ko + ' · ' + con.latin;
+    skyCtx.fillText(label, cellW / 2, (usedRows + 1.5) * CELL_H);
 
-    const usedCols = Math.ceil((w + cellW) / cellW);
+    // 세로로 선 모습은 이름보다 좁을 수 있어, 이름까지 화면 안에 들어가게 자리를 잡는다
+    const usedCols = Math.ceil((Math.max(w, skyCtx.measureText(label).width) + cellW) / cellW);
     const left = 3 + Math.floor(Math.random() * Math.max(1, cols - usedCols - 6));
     const top = room.top + Math.floor(Math.random() * Math.max(1, room.bottom - room.top - usedRows - 2));
     sky = {
@@ -4543,6 +4703,21 @@
       next: function () { sky = null; skyBegin(); redrawIfPaused(); return skyCurrent(); },
       setNight: function (v) { skyNight = v === null || v === undefined ? null : !!v; if (reducedMotion) { sky = null; skyBegin(); redrawIfPaused(); } },
       isActive: function () { return sky !== null; }
+    },
+    // 별자리의 천문 계산 (시험용): 시각과 관측지를 바꾸기, 지금 떠 있는 목록. 밤낮 판정에는 영향이 없다
+    sky: {
+      setTime: function (date) {
+        if (date === null) { skyTime = null; return; }
+        if (date === undefined) return;
+        const ms = new Date(date).getTime();
+        if (isFinite(ms)) skyTime = ms;
+      },
+      setLocation: function (lat, lon) {
+        if (lat === null) skyPlace = skyHome;
+        else if (validDeg(lat, 90) && validDeg(lon, 180)) skyPlace = { lat: lat, lon: lon };
+      },
+      visibleList: function () { return skyList(SKY.MIN_ALT); },
+      allList: function () { return skyList(-90); }
     },
     eyeRest: {
       isActive: function () { return restActive; },
