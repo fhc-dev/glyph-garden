@@ -3715,24 +3715,15 @@
       ] },
     { ko: '오리온자리', latin: 'Orion',
       stars: [
-        {id:22449,ra_deg:72.46,dec_deg:6.9613,vmag:3.19}, {id:22509,ra_deg:72.653,dec_deg:8.9002,vmag:4.35},
-        {id:22549,ra_deg:72.8015,dec_deg:5.6051,vmag:3.68}, {id:22797,ra_deg:73.5629,dec_deg:2.4407,vmag:3.71},
-        {id:22845,ra_deg:73.7239,dec_deg:10.1508,vmag:4.64}, {id:22957,ra_deg:74.0928,dec_deg:13.5145,vmag:4.06},
-        {id:23123,ra_deg:74.6371,dec_deg:1.714,vmag:4.47}, {id:23607,ra_deg:76.1423,dec_deg:15.4041,vmag:4.65},
-        {id:24010,ra_deg:77.4248,dec_deg:15.5972,vmag:4.81}, {id:24436,ra_deg:78.6345,dec_deg:-8.2016,vmag:0.18},
-        {id:25281,ra_deg:81.1192,dec_deg:-2.3971,vmag:3.35}, {id:25336,ra_deg:81.2828,dec_deg:6.3497,vmag:1.64},
-        {id:25930,ra_deg:83.0017,dec_deg:-0.2991,vmag:2.25}, {id:26207,ra_deg:83.7845,dec_deg:9.9342,vmag:3.39},
-        {id:26311,ra_deg:84.0534,dec_deg:-1.2019,vmag:1.69}, {id:26727,ra_deg:85.1897,dec_deg:-1.9426,vmag:1.74},
-        {id:27366,ra_deg:86.9391,dec_deg:-9.6696,vmag:2.07}, {id:27913,ra_deg:88.5958,dec_deg:20.2762,vmag:4.39},
-        {id:27989,ra_deg:88.7929,dec_deg:7.4071,vmag:0.45}, {id:28614,ra_deg:90.5958,dec_deg:9.6473,vmag:4.12},
-        {id:28716,ra_deg:90.9799,dec_deg:20.1385,vmag:4.64}, {id:29038,ra_deg:91.893,dec_deg:14.7685,vmag:4.42},
-        {id:29426,ra_deg:92.985,dec_deg:14.2088,vmag:4.45}
+        {id:24436,ra_deg:78.6345,dec_deg:-8.2016,vmag:0.18}, {id:25336,ra_deg:81.2828,dec_deg:6.3497,vmag:1.64},
+        {id:25930,ra_deg:83.0017,dec_deg:-0.2991,vmag:2.25}, {id:26311,ra_deg:84.0534,dec_deg:-1.2019,vmag:1.69},
+        {id:26727,ra_deg:85.1897,dec_deg:-1.9426,vmag:1.74}, {id:27366,ra_deg:86.9391,dec_deg:-9.6696,vmag:2.07},
+        {id:27989,ra_deg:88.7929,dec_deg:7.4071,vmag:0.45}
       ],
+      // 25930–24436(민타카–리겔), 27366–24436(사이프–리겔)은 d3-celestial의 선 묶음이 아니라 흔히 그리는 모래시계 모양의 선이다
       lines: [
-        [22449,22509], [22449,22549], [22509,22845], [22549,22797], [22797,23123], [22845,22957],
-        [22845,25336], [22957,23607], [23607,24010], [24436,25281], [25281,25930], [25336,25930],
-        [25336,26207], [25336,27989], [25930,26311], [26207,27989], [26311,26727], [26727,27366],
-        [26727,27989], [27913,28716], [27913,29038], [27989,28614], [28614,29426], [28716,29426]
+        [27989,25336], [26727,26311], [26311,25930], [27989,26727], [25336,25930], [26727,27366],
+        [25930,24436], [27366,24436]
       ] },
     { ko: '카시오페이아자리', latin: 'Cassiopeia',
       stars: [
@@ -3927,11 +3918,34 @@
     for (const p of flat) { minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x); minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y); }
     const boxW = (room.cols - 1) * cellW, boxH = (room.rows - 1) * CELL_H;
     const scale = Math.min(boxW / Math.max(1, maxX - minX), boxH / Math.max(1, maxY - minY));
-    const w = (maxX - minX) * scale, h = (maxY - minY) * scale;
+    const h = (maxY - minY) * scale;
     // 점 좌표 (층 안에서): 가로 점 간격은 칸 폭의 절반, 세로는 칸 높이의 1/4
     const stars = flat.map(function (p) {
       return { x: Math.round(((p.x - minX) * scale + cellW / 2) / (cellW / 2)), y: Math.round(((p.y - minY) * scale + CELL_H / 2) / (CELL_H / 4)) };
     });
+    // 층: 가장 큰 별자리가 들어갈 크기로 한 번만 만든다
+    if (!skyLayer) {
+      skyLayer = document.createElement('canvas');
+      skyLayer.width = Math.ceil((SKY.MAX_COLS + 2) * cellW * dpr);
+      skyLayer.height = Math.ceil((SKY.MAX_ROWS + 3) * CELL_H * dpr);
+      skyCtx = skyLayer.getContext('2d');
+    }
+    skyCtx.setTransform(1, 0, 0, 1, 0, 0);
+    skyCtx.clearRect(0, 0, skyLayer.width, skyLayer.height);
+    skyCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // 이름 폭: 화면과 층의 폭을 넘지 않게 (아주 좁은 화면에서는 눌러서 그린다)
+    const label = con.ko + ' · ' + con.latin;
+    skyCtx.font = FONT;
+    const labelMax = Math.min(W - cellW, (SKY.MAX_COLS + 1) * cellW);
+    const labelW = Math.min(labelMax, skyCtx.measureText(label).width);
+    // 별들을 둘러싼 상자의 중심 (점의 가운데 기준, 층 안의 CSS px)
+    const xs = stars.map(function (st) { return st.x; }), ys = stars.map(function (st) { return st.y; });
+    let midX = (Math.min.apply(null, xs) + Math.max.apply(null, xs) + 1) / 2 * (cellW / 2);
+    const midY = (Math.min.apply(null, ys) + Math.max.apply(null, ys) + 1) / 2 * (CELL_H / 4);
+    // 그림이 이름보다 좁으면, 이름이 층 왼쪽에서 잘리지 않게 그림을 오른쪽으로 민다
+    const pad = Math.max(0, Math.ceil((labelW / 2 - midX) / (cellW / 2)));
+    for (const st of stars) st.x += pad;
+    midX += pad * (cellW / 2);
     // 선의 점들: 별에서 조금 떨어져 시작하고 끝난다 (별이 묻히지 않게)
     const lineDots = [];
     const byId = new Map(con.stars.map(function (st, i) { return [st.id, stars[i]]; }));
@@ -3945,34 +3959,21 @@
       for (const dot of list) lineDots.push(dot);
     }
 
-    // 층: 가장 큰 별자리가 들어갈 크기로 한 번만 만든다
-    if (!skyLayer) {
-      skyLayer = document.createElement('canvas');
-      skyLayer.width = Math.ceil((SKY.MAX_COLS + 2) * cellW * dpr);
-      skyLayer.height = Math.ceil((SKY.MAX_ROWS + 3) * CELL_H * dpr);
-      skyCtx = skyLayer.getContext('2d');
-    }
-    skyCtx.setTransform(1, 0, 0, 1, 0, 0);
-    skyCtx.clearRect(0, 0, skyLayer.width, skyLayer.height);
-    skyCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     for (const st of stars) skyDot(st.x, st.y, 1);
-    // 이름: 그림 아래에 작고 옅게 (한글 · 라틴어)
+    // 이름: 그림 아래 가운데에 작고 옅게 (한글 · 라틴어)
     const usedRows = Math.ceil((h + CELL_H) / CELL_H);
     skyCtx.globalAlpha = 0.75;
     skyCtx.font = FONT;
-    skyCtx.textAlign = 'left';
+    skyCtx.textAlign = 'center';
     skyCtx.textBaseline = 'middle';
     skyCtx.fillStyle = COLOR.muted;
-    const label = con.ko + ' · ' + con.latin;
-    skyCtx.fillText(label, cellW / 2, (usedRows + 1.5) * CELL_H);
+    skyCtx.fillText(label, midX, (usedRows + 1.5) * CELL_H, labelMax);
 
-    // 세로로 선 모습은 이름보다 좁을 수 있어, 이름까지 화면 안에 들어가게 자리를 잡는다
-    const usedCols = Math.ceil((Math.max(w, skyCtx.measureText(label).width) + cellW) / cellW);
-    const left = 3 + Math.floor(Math.random() * Math.max(1, cols - usedCols - 6));
-    const top = room.top + Math.floor(Math.random() * Math.max(1, room.bottom - room.top - usedRows - 2));
+    // 자리: 별들의 상자 중심을 화면의 가로 가운데, 빈 하늘 띠(room)의 세로 가운데에 둔다
+    const x = W / 2 - midX, y = (room.top + room.bottom) / 2 * CELL_H - midY;
     sky = {
       index: idx, ko: con.ko, latin: con.latin, stars: stars.length,
-      x: Math.round(left * cellW * dpr) / dpr, y: top * CELL_H,
+      x: Math.round(x * dpr) / dpr, y: Math.round(y * dpr) / dpr,
       t: 0, outAt: -1, lineDots: lineDots, shown: 0,
       drawMs: SKY.DRAW_MIN_MS + (SKY.DRAW_MAX_MS - SKY.DRAW_MIN_MS) * Math.random(),
       holdMs: SKY.HOLD_MIN_MS + (SKY.HOLD_MAX_MS - SKY.HOLD_MIN_MS) * Math.random()
