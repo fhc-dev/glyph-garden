@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Glyph Garden</title>
-<meta name="description" content="글자가 떨어져 흙이 되고, 흙에서 식물이 자라고, 밤에는 별자리가 뜨는 조용한 ASCII 정원.">
+<title>Sangwha Lee — Software Engineer</title>
+<meta name="description" content="Sangwha Lee — Software Engineer focused on systems, web architecture, and security. Selected work and the interactive Glyph Garden astronomical ASCII sky.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230e0f0f'/%3E%3Ctext x='32' y='46' font-family='monospace' font-size='44' font-weight='700' text-anchor='middle' fill='%2342c07e'%3Eg%3C/text%3E%3C/svg%3E">
 <style>
   /* ===== 디자인 토큰 (design-spec.md) ===== */
@@ -37,20 +37,25 @@
 
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  html, body {
-    margin: 0; height: 100%; overflow: hidden;
+  html {
+    margin: 0;
+    background: var(--bg-0);
+    scroll-behavior: smooth;
+  }
+  body {
+    margin: 0; min-height: 100%;
+    overflow-x: hidden;
     background: var(--bg-0); color: var(--fg);
     font: 400 14px/21px var(--font-mono);
-    overscroll-behavior: none;
     -webkit-text-size-adjust: 100%;
   }
 
-  /* 장면은 화면 전체. touch-action: none → 드래그 중 스크롤 방지 */
-  #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  /* 장면은 히어로 섹션 전체. touch-action: pan-y → 세로 스크롤 허용 */
+  #scene { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; display: block; touch-action: pan-y; }
 
   /* ===== 상태줄 (한 줄, 24px) ===== */
   #status {
-    position: fixed; top: 0; left: 0; right: 0;
+    position: absolute; top: 0; left: 0; right: 0; z-index: 6;
     height: calc(var(--lh) + var(--safe-t));
     padding: var(--safe-t) max(var(--pad), var(--safe-r)) 0 max(var(--pad), var(--safe-l));
     display: flex; gap: 0 1ch;
@@ -78,8 +83,8 @@
 
   /* ===== 컨트롤 패널 (터미널 창 프레임) ===== */
   #panel {
-    position: fixed;
-    top: calc(var(--lh) + var(--safe-t) + var(--pad));
+    position: absolute; z-index: 6;
+    top: calc(var(--lh) + var(--safe-t) + 74px);
     left: max(var(--pad), var(--safe-l));
     max-width: min(66ch, calc(100vw - 2 * var(--pad)));
     background: var(--bg-1);
@@ -138,7 +143,7 @@
 
   /* ===== 하단 명령줄 바 ===== */
   #cmdBar {
-    position: fixed; left: 0; right: 0; bottom: 0; margin: 0;
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; margin: 0;
     height: calc(40px + var(--safe-b));
     padding: 0 max(var(--pad), var(--safe-r)) var(--safe-b) max(var(--pad), var(--safe-l));
     display: flex; align-items: center; gap: 1ch;
@@ -176,14 +181,14 @@
 
   /* ===== Start 버튼 (동작 줄이기 설정일 때) ===== */
   #startBtn {
-    position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    position: absolute; left: 50%; top: 50%; z-index: 7; transform: translate(-50%, -50%);
     height: 48px; padding: 0 2ch; font-weight: 700;
     background: var(--bg-1); border: 1px solid var(--line-strong); border-radius: 6px;
   }
 
   /* ===== 리셋 확인 창 (패널과 같은 터미널 창 프레임, 흐린 배경 위 가운데) ===== */
   #resetDlg {
-    position: fixed; inset: 0; z-index: 10;
+    position: fixed; inset: 0; z-index: 40;
     display: flex; align-items: center; justify-content: center;
     padding: max(16px, var(--safe-t)) max(16px, var(--safe-r)) max(16px, var(--safe-b)) max(16px, var(--safe-l));
     background: rgba(14, 15, 15, 0.7);                               /* 배경색의 70% (순수한 검정은 쓰지 않는다) */
@@ -207,7 +212,7 @@
 
   /* ===== CRT (기본 꺼짐): 옅은 주사선 + 글자 번짐 ===== */
   #crt {
-    position: fixed; inset: 0; pointer-events: none;
+    position: absolute; inset: 0; z-index: 8; pointer-events: none;
     background: repeating-linear-gradient(to bottom, rgba(212, 218, 210, 0.05) 0 1px, transparent 1px 3px);
   }
   body.crt #status, body.crt #panel, body.crt #cmdBar { text-shadow: 0 0 6px currentColor; }
@@ -218,62 +223,154 @@
     .btn { transition: none; }
   }
 </style>
+<link rel="stylesheet" href="portfolio.css">
 </head>
 <body>
-<canvas id="scene"></canvas>
+<section id="top" class="hero" aria-label="Glyph Garden interactive ASCII sky and garden">
+  <canvas id="scene"></canvas>
 
-<div id="panel">
-  <div class="titlebar">
-    <span>glyph.sh<span id="restLamp">eye rest</span></span>
-    <button class="btn" id="foldBtn" type="button" aria-expanded="true" aria-controls="panelBody" aria-label="패널 접기/펴기">[ - ]</button>
+  <header class="hero-chrome">
+    <div class="hero-header">
+      <h1 class="hero-name">Sangwha Lee</h1>
+      <p class="hero-subtitle">Software Engineer — Systems, Web &amp; Security</p>
+      <nav class="hero-nav" aria-label="Primary links">
+        <a href="https://github.com/fhc-dev" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <span class="hero-nav-sep" aria-hidden="true">·</span>
+        <a href="mailto:swlee.dev.9511@gmail.com">Email</a>
+      </nav>
+    </div>
+
+    <a class="hero-scroll" href="#work" id="scrollToWork">Selected Work ↓</a>
+  </header>
+
+  <div id="panel" lang="ko">
+    <div class="titlebar">
+      <span>glyph.sh<span id="restLamp">eye rest</span></span>
+      <button class="btn" id="foldBtn" type="button" aria-expanded="false" aria-controls="panelBody" aria-label="패널 접기/펴기">[ + ]</button>
+    </div>
+    <div class="panel-body" id="panelBody">
+      <label class="btn">[ 날씨:
+        <select id="picker">
+          <option value="clear">맑음</option>
+          <option value="rain">비</option>
+          <option value="snow">눈</option>
+          <option value="wind">바람</option>
+          <option value="storm">폭풍</option>
+          <option value="fog">안개</option>
+        </select>&nbsp;]
+      </label>
+      <button class="btn" id="weatherBtn" type="button">[ 내 날씨 적용 ]</button>
+      <button class="btn" id="gravBtn" type="button">[ gravity: ↓ ]</button>
+      <button class="btn" id="tiltBtn" type="button" hidden>[ 기울기 켜기 ]</button>
+      <button class="btn" id="motionBtn" type="button">[ motion: natural ]</button>
+      <button class="btn" id="scriptBtn" type="button">[ script: mix    ]</button>
+      <button class="btn" id="themeBtn" type="button">[ theme: amber ]</button>
+      <button class="btn" id="crtBtn" type="button">[ crt: off ]</button>
+      <button class="btn" id="restBtn" type="button">[ eye rest: on  ]</button>
+      <button class="btn" id="skyBtn" type="button">[ sky: on  ]</button>
+      <button class="btn" id="resetBtn" type="button">[ reset ]</button>
+      <div id="msg" role="status"></div>
+    </div>
+    <div id="boot" hidden></div>
   </div>
-  <div class="panel-body" id="panelBody">
-    <label class="btn">[ 날씨:
-      <select id="picker">
-        <option value="clear">맑음</option>
-        <option value="rain">비</option>
-        <option value="snow">눈</option>
-        <option value="wind">바람</option>
-        <option value="storm">폭풍</option>
-        <option value="fog">안개</option>
-      </select>&nbsp;]
-    </label>
-    <button class="btn" id="weatherBtn" type="button">[ 내 날씨 적용 ]</button>
-    <button class="btn" id="gravBtn" type="button">[ gravity: ↓ ]</button>
-    <button class="btn" id="tiltBtn" type="button" hidden>[ 기울기 켜기 ]</button>
-    <button class="btn" id="motionBtn" type="button">[ motion: natural ]</button>
-    <button class="btn" id="scriptBtn" type="button">[ script: mix    ]</button>
-    <button class="btn" id="themeBtn" type="button">[ theme: amber ]</button>
-    <button class="btn" id="crtBtn" type="button">[ crt: off ]</button>
-    <button class="btn" id="restBtn" type="button">[ eye rest: on  ]</button>
-    <button class="btn" id="skyBtn" type="button">[ sky: on  ]</button>
-    <button class="btn" id="resetBtn" type="button">[ reset ]</button>
-    <div id="msg" role="status"></div>
+
+  <div id="status">
+    <span class="path">~/lilo $</span>
+    <span class="wide">weather <span id="mode">--manual</span></span>
+    <span class="sep">│</span><span id="hudTime"></span>
+    <span class="sep">│</span><span id="hudMoon"></span>
+    <span class="sep">│</span><span id="hudWx"></span><span id="hudWind" class="wide"></span>
+    <span class="hints wider"><span class="key">←↑↓→</span> gravity <span class="key">enter</span> drop</span>
   </div>
-  <div id="boot" hidden></div>
-</div>
 
-<div id="status">
-  <span class="path">~/lilo $</span>
-  <span class="wide">weather <span id="mode">--manual</span></span>
-  <span class="sep">│</span><span id="hudTime"></span>
-  <span class="sep">│</span><span id="hudMoon"></span>
-  <span class="sep">│</span><span id="hudWx"></span><span id="hudWind" class="wide"></span>
-  <span class="hints wider"><span class="key">←↑↓→</span> gravity <span class="key">enter</span> drop</span>
-</div>
+  <form id="cmdBar">
+    <span class="gt">&gt;</span>
+    <span class="field">
+      <span class="mirror" id="cmdMirror"><span id="cmdText"></span><span class="cursor">█</span><span class="placeholder" id="cmdHint"> type something and press enter</span></span>
+      <input id="cmdInput" type="text" maxlength="40" autocomplete="off" autocapitalize="off"
+             autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="떨어뜨릴 글자 입력">
+    </span>
+  </form>
 
-<form id="cmdBar">
-  <span class="gt">&gt;</span>
-  <span class="field">
-    <span class="mirror" id="cmdMirror"><span id="cmdText"></span><span class="cursor">█</span><span class="placeholder" id="cmdHint"> type something and press enter</span></span>
-    <input id="cmdInput" type="text" maxlength="40" autocomplete="off" autocapitalize="off"
-           autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="떨어뜨릴 글자 입력">
-  </span>
-</form>
+  <button class="btn" id="startBtn" type="button" hidden>[ Start ]</button>
+  <div id="crt" hidden></div>
+</section>
 
-<button class="btn" id="startBtn" type="button" hidden>[ Start ]</button>
+<main class="portfolio-main">
+  <section id="work" class="work-section" aria-labelledby="work-heading">
+    <div class="editorial-container">
+      <div class="section-bar">
+        <h2 class="section-label" id="work-heading">Selected Work</h2>
+        <span class="section-count" aria-hidden="true">01 — 02</span>
+      </div>
 
-<div id="resetDlg" hidden>
+      <div class="project-list">
+        <article class="project-row" id="project-folio-card">
+          <div class="project-index" aria-hidden="true">01</div>
+          <div class="project-content">
+            <div class="project-head">
+              <h3 class="project-title">Folio Card</h3>
+              <div class="project-links">
+                <a href="https://folio-card.pages.dev" target="_blank" rel="noopener noreferrer">Live Demo ↗</a>
+                <span class="link-sep" aria-hidden="true">·</span>
+                <a href="https://github.com/fhc-dev/folio-card" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+              </div>
+            </div>
+            <p class="project-subtitle">Editorial visual card studio for Substack essays and web articles</p>
+            <p class="project-stack">TypeScript<span class="stack-sep" aria-hidden="true">·</span>React<span class="stack-sep" aria-hidden="true">·</span>Cloudflare Pages Functions<span class="stack-sep" aria-hidden="true">·</span>D1<span class="stack-sep" aria-hidden="true">·</span>Web Crypto</p>
+            <ul class="project-highlights">
+              <li><span><strong>SSRF &amp; XSS-hardened edge proxy (<code>/api/import</code>)</strong>: manual redirect hop re-validation (max 5 hops), IPv6/IPv4-mapped host blocking, raster-only MIME allowlist rejecting <code>image/svg+xml</code> (<code>415</code> + <code>CSP: sandbox</code>), streaming byte caps, origin-scoped CORS, and per-IP sliding-window rate limiting.</span></li>
+              <li><span><strong>Idempotent webhook &amp; D1 pipeline (<code>/api/webhooks/paddle</code>)</strong>: Web Crypto <code>HMAC-SHA256</code> signature verification with constant-time comparison, ±300s replay guard, atomic SQLite <code>PRIMARY KEY</code>/<code>UNIQUE</code> idempotency, and SHA-256 hashed email PII minimization.</span></li>
+              <li><span><strong>Offline cryptographic licensing &amp; HTTP hardening</strong>: browser-side <code>ECDSA P-256 / SHA-256</code> verification (<code>FOLIO-1</code> tokens) and defense-in-depth <code>CSP</code>, <code>HSTS</code>, and <code>X-Frame-Options: DENY</code> headers.</span></li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="project-row" id="project-glyph-garden">
+          <div class="project-index" aria-hidden="true">02</div>
+          <div class="project-content">
+            <div class="project-head">
+              <h3 class="project-title">Glyph Garden</h3>
+              <div class="project-links">
+                <a href="#top" id="backToSky">Back to Sky ↑</a>
+                <span class="link-sep" aria-hidden="true">·</span>
+                <a href="https://github.com/fhc-dev/glyph-garden" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+              </div>
+            </div>
+            <p class="project-subtitle">Real-time astronomical ASCII sky and interactive physics garden (this page)</p>
+            <p class="project-stack">Vanilla JS<span class="stack-sep" aria-hidden="true">·</span>HTML5 Canvas<span class="stack-sep" aria-hidden="true">·</span>Matter.js<span class="stack-sep" aria-hidden="true">·</span>d3-celestial / XHIP Catalog</p>
+            <ul class="project-highlights">
+              <li><span><strong>Catalog-driven night sky</strong>: renders real constellations from <code>d3-celestial</code>/<code>XHIP</code> catalog data, computing local visibility and sky tilt from current time and timezone-derived coordinates.</span></li>
+              <li><span><strong>60fps ASCII canvas + physics</strong>: custom character-grid renderer integrated with <code>Matter.js</code> 2D rigid-body physics inside a zero-build static bundle.</span></li>
+              <li><span><strong>Deterministic verification hooks</strong>: exposes <code>__ascii.sky</code> inspection hooks backed by automated geometry and visibility checks in <code>tools/</code>.</span></li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="editorial-container">
+    <div class="footer-inner">
+      <span class="footer-name">Sangwha Lee</span>
+      <nav class="footer-links" aria-label="Footer links">
+        <a href="mailto:swlee.dev.9511@gmail.com">swlee.dev.9511@gmail.com</a>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <a href="https://github.com/fhc-dev" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <!-- Optional profile slots — uncomment and set href when ready:
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <a href="https://www.linkedin.com/in/YOUR_HANDLE" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        <a href="resume.pdf" target="_blank" rel="noopener noreferrer">Resume (PDF)</a>
+        -->
+      </nav>
+    </div>
+  </div>
+</footer>
+
+<div id="resetDlg" lang="ko" hidden>
   <div class="dlg" role="dialog" aria-modal="true" aria-label="정원 초기화 확인" aria-describedby="dlgText">
     <div class="titlebar">
       <span>reset.sh</span>
@@ -289,7 +386,6 @@
     </div>
   </div>
 </div>
-<div id="crt" hidden></div>
 
 <script src="vendor/matter.min.js"></script>
 <script>
@@ -796,6 +892,46 @@
 
   // 마우스/터치 드래그: 약한 스프링이라 잡힌 글자가 살짝 늦게 따라온다
   const mouse = Mouse.create(canvas);
+  // Allow native wheel/trackpad scrolling past the Hero canvas
+  canvas.removeEventListener('mousewheel', mouse.mousewheel);
+  canvas.removeEventListener('DOMMouseScroll', mouse.mousewheel);
+  // Allow native vertical touch scrolling on mobile while keeping letter drag & garden taps intact
+  canvas.removeEventListener('touchstart', mouse.mousedown);
+  canvas.removeEventListener('touchmove', mouse.mousemove);
+  canvas.removeEventListener('touchend', mouse.mouseup);
+  let touchDraggingLetter = false;
+  function updateTouchMouse(e) {
+    const pos = Mouse._getRelativeMousePosition(e, canvas, mouse.pixelRatio);
+    mouse.absolute.x = pos.x;
+    mouse.absolute.y = pos.y;
+    mouse.position.x = pos.x * mouse.scale.x + mouse.offset.x;
+    mouse.position.y = pos.y * mouse.scale.y + mouse.offset.y;
+  }
+  canvas.addEventListener('touchstart', function (e) {
+    if (!e.changedTouches || e.changedTouches.length === 0) return;
+    updateTouchMouse(e);
+    mouse.mousedownPosition.x = mouse.position.x;
+    mouse.mousedownPosition.y = mouse.position.y;
+    mouse.button = 0;
+    mouse.sourceEvents.mousedown = e;
+    touchDraggingLetter = Query.point(letters, mouse.position).length > 0;
+    if (touchDraggingLetter) e.preventDefault();
+  }, { passive: false });
+  canvas.addEventListener('touchmove', function (e) {
+    if (!e.changedTouches || e.changedTouches.length === 0) return;
+    updateTouchMouse(e);
+    mouse.sourceEvents.mousemove = e;
+    if (touchDraggingLetter || mouseConstraint.body) e.preventDefault();
+  }, { passive: false });
+  canvas.addEventListener('touchend', function (e) {
+    if (!e.changedTouches || e.changedTouches.length === 0) return;
+    updateTouchMouse(e);
+    mouse.mouseupPosition.x = mouse.position.x;
+    mouse.mouseupPosition.y = mouse.position.y;
+    mouse.button = -1;
+    mouse.sourceEvents.mouseup = e;
+    touchDraggingLetter = false;
+  }, { passive: true });
   const mouseConstraint = MouseConstraint.create(engine, {
     mouse: mouse,
     constraint: { stiffness: MOTION.DRAG_STIFFNESS, damping: MOTION.DRAG_DAMPING },
@@ -2800,7 +2936,10 @@
     }
     return false;
   }
-  canvas.addEventListener('pointermove', function (e) { pulsePlantAt(e.clientX, e.clientY); });
+  canvas.addEventListener('pointermove', function (e) {
+    const rect = canvas.getBoundingClientRect();
+    pulsePlantAt(e.clientX - rect.left, e.clientY - rect.top);
+  });
 
   // =====================================================
   // 6. 그리드 샘플러 (몸체 → 문자 격자)
@@ -4204,6 +4343,7 @@
     const tag = e.target && e.target.tagName;
     if (dialogOpen) return;                            // 확인 창이 떠 있으면 중력 단축키를 받지 않는다
     if (tag === 'INPUT' || tag === 'SELECT') return;   // 입력 중에는 화살표를 가로채지 않는다
+    if (window.scrollY > H * 0.5) return;              // 포트폴리오 영역에서는 방향키 스크롤을 방해하지 않는다
     const idx = GRAVITY_DIRS.findIndex(function (d) { return d.key === e.key; });
     if (idx < 0) return;
     e.preventDefault();
@@ -4471,10 +4611,13 @@
   }
 
   // ---- 화면 크기 ----
+  const heroEl = document.getElementById('top');
+  const heroHeaderEl = document.querySelector('.hero-header');
+
   function resize() {
     dpr = window.devicePixelRatio || 1;
-    W = window.innerWidth;
-    H = window.innerHeight;
+    W = heroEl ? heroEl.clientWidth : window.innerWidth;
+    H = heroEl ? heroEl.clientHeight : window.innerHeight;
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
 
@@ -4492,7 +4635,13 @@
     floorRow = Math.max(6, Math.floor((H - cmdBar.offsetHeight) / CELL_H));
     floorY = floorRow * CELL_H;
     rows = floorRow;                           // 바닥 아래로는 아무것도 그리지 않는다
-    moonRow = Math.ceil(topY / CELL_H);        // 달은 상태줄 바로 아래
+    if (heroHeaderEl) {
+      const headerBottom = heroHeaderEl.offsetTop + heroHeaderEl.offsetHeight;
+      panel.style.top = (headerBottom + 12) + 'px';
+      moonRow = Math.ceil((headerBottom + 8) / CELL_H);
+    } else {
+      moonRow = Math.ceil(topY / CELL_H);      // 달은 상태줄 바로 아래
+    }
 
     allocGrid();
     resetSky();
@@ -4518,8 +4667,11 @@
   }
 
   window.addEventListener('resize', function () {
+    const nextW = heroEl ? heroEl.clientWidth : window.innerWidth;
+    const nextH = heroEl ? heroEl.clientHeight : window.innerHeight;
     // 키보드 때문에 높이만 바뀐 경우에는 바닥을 옮기지 않는다
-    if (document.activeElement === cmdInput && window.innerWidth === W) return;
+    if (document.activeElement === cmdInput && nextW === W) return;
+    if (nextW === W && nextH === H) return;
     resize();
   });
 
@@ -4733,7 +4885,7 @@
   buildPools();
   GEOMETRY.setMode(brailleReady ? 'braille' : 'ascii');
   applyPreset(MOTION.PRESET);
-  setCollapsed(window.innerWidth < 600);       // 좁은 화면에서는 접힌 채로 시작
+  setCollapsed(true);                          // 히어로 하늘과 포트폴리오 헤더를 가리지 않게 접힌 채로 시작
   applyGravityDir();
   engine.gravity.x = gravTarget.x;             // 처음에는 바로 아래 방향에서 시작
   engine.gravity.y = gravTarget.y;
