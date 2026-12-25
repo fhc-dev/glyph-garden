@@ -312,12 +312,33 @@
     <div class="editorial-container">
       <div class="section-bar">
         <h2 class="section-label" id="work-heading">Selected Work</h2>
-        <span class="section-count" aria-hidden="true">01 — 02</span>
+        <span class="section-count" aria-hidden="true">01 — 03</span>
       </div>
 
       <div class="project-list">
-        <article class="project-row" id="project-folio-card">
+        <article class="project-row" id="project-cellscope">
           <div class="project-index" aria-hidden="true">01</div>
+          <div class="project-content">
+            <div class="project-head">
+              <h3 class="project-title">CellScope</h3>
+              <div class="project-links">
+                <a href="https://fhc-dev.github.io/cellscope/" target="_blank" rel="noopener noreferrer">Live Demo ↗</a>
+                <span class="link-sep" aria-hidden="true">·</span>
+                <a href="https://github.com/fhc-dev/cellscope" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+              </div>
+            </div>
+            <p class="project-subtitle">Interactive 2D RF coverage, 5G/LTE attenuation, and 3GPP Event A3 handover instrument</p>
+            <p class="project-stack">TypeScript<span class="stack-sep" aria-hidden="true">·</span>React<span class="stack-sep" aria-hidden="true">·</span>Vite<span class="stack-sep" aria-hidden="true">·</span>HTML5 Canvas<span class="stack-sep" aria-hidden="true">·</span>Vitest</p>
+            <ul class="project-highlights">
+              <li><span><strong>Ray-traced RF &amp; 3GPP TR 38.901 sector engine</strong>: models path loss and wall penetration across <code>LTE 700 MHz</code>, <code>5G Sub-6 3.5 GHz</code>, and <code>5G mmWave 28 GHz</code> with configurable directional sector azimuth, beamwidth, and SINR-based DL throughput (<code>Mbps</code>).</span></li>
+              <li><span><strong>Event A3 handover, RLF &amp; deterministic A/B KPI compare</strong>: live sliders for <code>A3 Offset</code>, <code>Hysteresis</code>, <code>TTT</code>, and <code>RLF Threshold</code> with instant full-route baseline vs. current KPI delta analysis (ping-pong rate, call drops, mean throughput).</span></li>
+              <li><span><strong>QXDM-style 3GPP TS 38.331 L3 RRC trace</strong>: synchronized <code>MeasurementReport</code> → <code>RRCReconfiguration</code> → <code>RRCReconfigurationComplete</code> and <code>T310</code> RLF reestablishment sequences with an ASN.1 IE decoder and CSV/JSON export.</span></li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="project-row" id="project-folio-card">
+          <div class="project-index" aria-hidden="true">02</div>
           <div class="project-content">
             <div class="project-head">
               <h3 class="project-title">Folio Card</h3>
@@ -338,7 +359,7 @@
         </article>
 
         <article class="project-row" id="project-glyph-garden">
-          <div class="project-index" aria-hidden="true">02</div>
+          <div class="project-index" aria-hidden="true">03</div>
           <div class="project-content">
             <div class="project-head">
               <h3 class="project-title">Glyph Garden</h3>
