@@ -267,7 +267,7 @@
       <button class="btn" id="weatherBtn" type="button">[ live weather ]</button>
       <button class="btn" id="gravBtn" type="button">[ gravity: ↓ ]</button>
       <button class="btn" id="tiltBtn" type="button" hidden>[ tilt: off ]</button>
-      <button class="btn" id="motionBtn" type="button">[ motion: natural ]</button>
+      <button class="btn" id="motionBtn" type="button">[ motion: calm    ]</button>
       <button class="btn" id="scriptBtn" type="button">[ script: mix    ]</button>
       <button class="btn" id="themeBtn" type="button">[ theme: amber ]</button>
       <button class="btn" id="crtBtn" type="button">[ crt: off ]</button>
@@ -284,10 +284,13 @@
     <span class="wide">weather <span id="mode">--manual</span></span>
     <span class="sep">│</span><span id="hudTime"></span>
     <span class="sep">│</span><span id="hudMoon"></span>
-    <span class="sep">│</span><span id="hudWx"></span><span id="hudWind" class="wide"></span>
+    <span class="sep wide">│</span><span id="hudWx" class="wide"></span><span id="hudWind" class="wide"></span>
     <span class="hints wider"><span class="key">←↑↓→</span> gravity <span class="key">enter</span> drop</span>
     <span class="sep wider">│</span>
-    <button class="status-toggle" id="foldBtn" type="button" aria-expanded="false" aria-controls="panel" aria-label="Toggle garden controls"><span class="wide">[ controls ]</span><span class="narrow-only">[ + ]</span></button>
+    <span class="status-actions">
+      <button class="status-toggle" id="pauseBtn" type="button" aria-pressed="false" aria-label="Pause ambient animation">[ Pause ]</button>
+      <button class="status-toggle" id="foldBtn" type="button" aria-expanded="false" aria-controls="panel" aria-label="Toggle garden controls"><span class="wide">[ controls ]</span><span class="narrow-only">[ + ]</span></button>
+    </span>
   </div>
 
   <form id="cmdBar">
@@ -415,7 +418,7 @@
   const MAX_BODIES = 150;
   const MAX_INPUT = 40;                    // 입력 글자 수 상한
   const STEP = 1000 / 60;                  // 물리 고정 시간 간격(ms)
-  const SPAWN_MS = 3000;                   // 단어가 새로 떨어지는 간격
+  const SPAWN_MS = 9000;                   // 단어가 새로 떨어지는 간격
   const WORDS = ['ASCII', 'PHYSICS', 'LILO', '33'];
   const RAMP = ' .:-=+*#%@';               // 기본 밀도 램프
   const RAMP_FOG = ' ..::--==';            // 안개용 부드러운 램프
@@ -475,16 +478,16 @@
     // 낙하 프리셋: 중력으로 가속하다가 가벼운 공기저항으로 종단속도에 닿는다.
     // 종단속도(px/s) ≈ 16.67 x GRAVITY / AIR_DRAG, 가속 구간 길이 ≈ 1 / AIR_DRAG 스텝
     presets: {
-      calm:    { GRAVITY: 0.324, AIR_DRAG: 0.06,  RESTITUTION: 0.02, MAX_SPEED: 6 },    // ≈ 90px/s
-      natural: { GRAVITY: 0.312, AIR_DRAG: 0.02,  RESTITUTION: 0.02, MAX_SPEED: 9 },    // ≈ 260px/s (기본)
+      calm:    { GRAVITY: 0.324, AIR_DRAG: 0.06,  RESTITUTION: 0.02, MAX_SPEED: 6 },    // ≈ 90px/s (기본)
+      natural: { GRAVITY: 0.312, AIR_DRAG: 0.02,  RESTITUTION: 0.02, MAX_SPEED: 9 },    // ≈ 260px/s
       lively:  { GRAVITY: 0.432, AIR_DRAG: 0.015, RESTITUTION: 0.12, MAX_SPEED: 14 }    // ≈ 480px/s
     },
-    PRESET: 'natural',         // 지금 쓰는 프리셋 이름 (메모리에만 둔다)
+    PRESET: 'calm',            // 지금 쓰는 프리셋 이름 (메모리에만 둔다)
     // 아래 네 값은 현재 프리셋의 값이다 (applyPreset이 덮어쓴다)
-    GRAVITY: 0.312,            // Matter 기본 중력 대비 배율
-    AIR_DRAG: 0.02,            // frictionAir
+    GRAVITY: 0.324,            // Matter 기본 중력 대비 배율
+    AIR_DRAG: 0.06,            // frictionAir
     RESTITUTION: 0.02,         // 반발
-    MAX_SPEED: 9,              // 어떤 경우에도 넘지 않는 속도(px/스텝)
+    MAX_SPEED: 6,              // 어떤 경우에도 넘지 않는 속도(px/스텝)
     // 착지: 잘 미끄러지지 않고, 조용히 잠든다
     FRICTION: 0.8,
     FRICTION_STATIC: 1.2,
@@ -537,7 +540,7 @@
   // 흙더미(알갱이 격자) 조정값. 이름은 이전 라운드와 같이 SAND로 둔다
   const SAND = {
     // 알갱이 격자: 칸 하나가 알갱이 하나 (넓은 글자는 두 칸)
-    TICK_HZ: 18,               // 알갱이 격자 갱신 빈도
+    TICK_HZ: 6,                // 알갱이 격자 갱신 빈도
     REPOSE_REACH: 3,           // 이 칸 수 안에 한 칸 이상 낮은 자리가 있으면 미끄러진다 (안식각 약 36도)
     WET_SLUMP: 1,              // 젖으면 그만큼 더 멀리 미끄러져 조금 주저앉는다
     MAX_HEIGHT_FRAC: 0.35,     // 열 하나의 높이 상한 (화면 줄 수 대비)
@@ -551,7 +554,7 @@
     BRIDGE_CHANCE: 0.15,       // 틈 위에 걸친 넓은 알갱이가 틱마다 내려앉을 확률 (짧은 지연)
     PIT_SCAN: 20,              // 한 칸짜리 구덩이를 메울 때 내리막을 찾아보는 거리(열)
     PIT_REACH: 4,              // 구덩이를 메울 좁은 알갱이를 찾아보는 거리(열)
-    DRAW_MS: 80,               // 흙더미 층을 다시 그리는 최소 간격 (초당 12번쯤)
+    DRAW_MS: 220,              // 흙더미 층을 다시 그리는 최소 간격 (잔잔한 갱신)
     // 물리 바닥
     TERRAIN_MS: 300,           // 물리 바닥을 흙더미 높이에 맞추는 간격
     SEG_COLS: 4,               // 물리 바닥 조각 하나의 폭(열)
@@ -570,7 +573,7 @@
     DIG_RADIUS: 2,             // 누른 자리에서 파내는 범위(열)
     DIG_GRAINS: 8,             // 한 번 눌러 파내는 알갱이 수
     RIPPLE_REACH: 48,          // 표면에서 이 거리 안의 누름/드래그가 흙을 건드린다(px)
-    WIND_RATE: 0.02,           // 바람이 틱마다 옆으로 옮기는 표면 알갱이 비율
+    WIND_RATE: 0.004,          // 바람이 틱마다 옆으로 옮기는 표면 알갱이 비율
     WET_EASE_MS: 3000,         // 비에 젖고 마르는 시간
     SNOW_DEPOSIT: 2.5,         // 눈송이 하나가 더하는 눈 높이(px)
     SNOW_MAX: 8,
@@ -580,7 +583,7 @@
 
   // 눈의 편안함 조정값
   const EYE = {
-    IDLE_MS: 180000,           // 이만큼 입력이 없으면 쉬는 모드로 들어간다
+    IDLE_MS: 20000,            // 이만큼 입력이 없으면 쉬는 모드로 들어간다
     EASE_IN_MS: 20000,         // 천천히 느려지는 시간
     EASE_OUT_MS: 2000,         // 입력이 오면 평소로 돌아오는 시간
     FALL: 0.6,                 // 쉬는 동안 글자가 떨어지는 속도의 비율
@@ -602,13 +605,13 @@
     // 속도는 초당 고정값이 아니라 격자 크기(상한)에 맞춘다: 작은 화면은 같은 글자 수에도 흙이 빨리 차므로
     // 상한이 REF_CAP일 때의 값을 기준으로, 상한이 작을수록 그만큼 빨리 스며들고 글자가 남기는 흙도 줄어든다
     REF_CAP: 1000,             // 기준 상한 (1280 폭 화면쯤)
-    REST_RATE: 0.3,            // 넘친 알갱이 수 x 이 값 x (REF_CAP / 상한) = 초당 스며드는 수
+    REST_RATE: 0.1,            // 넘친 알갱이 수 x 이 값 x (REF_CAP / 상한) = 초당 스며드는 수
     REST_RATE_MAX: 1.5,        // 위 배율의 상한
-    REST_MAX_PER_S: 16,        // 초당 스며드는 수의 상한 (계속 입력하면 잠깐 오를 수 있게)
+    REST_MAX_PER_S: 4,         // 초당 스며드는 수의 상한 (계속 입력하면 잠깐 오를 수 있게)
     SOIL_SHARE_MIN: 0.2,       // 글자가 덤으로 남기는 흙 알갱이의 확률 = 상한 / REF_CAP (이 값 아래로는 안 내려간다)
     FADE_SCALE_MIN: 0.5,       // 스며드는 알갱이가 옅어지는 시간도 같은 비율로 줄인다 (절반까지)
     REST_SAMPLES: 4,           // 열 몇 개를 뽑아 그중 가장 낮은 곳에서 가져간다
-    SOIL_FADE_MS: 1000,        // 표면 알갱이가 옅어지는 시간 (스며듦, 식물이 쓰는 흙)
+    SOIL_FADE_MS: 3000,        // 표면 알갱이가 옅어지는 시간 (스며듦, 식물이 쓰는 흙)
     SOIL_FLOOR: 0.16,          // 흙이 이보다 적으면(상한 대비) 식물이 흙을 가져가지 않는다
     FADE_EVERY_TICKS: 2,
     // 상한: 넘으면 넘은 만큼 빨리 꼭대기부터 깎고, 이 배율을 넘는 알갱이는 받지 않는다
@@ -1411,8 +1414,8 @@
       }
     }
 
-    // 바람: 표면 알갱이를 가끔 옆 칸으로 민다
-    if (!reducedMotion && Math.abs(windNow) > 0.1) {
+    // 바람: 표면 알갱이를 가끔 옆 칸으로 민다 (약한 바람에서는 흙이 가만히 머문다)
+    if (!reducedMotion && Math.abs(windNow) >= 0.35) {
       const dir = windNow > 0 ? 1 : -1;
       let pushes = cols * Math.abs(windNow) * SAND.WIND_RATE;
       while (pushes > 0 && (pushes >= 1 || heapRand() < pushes)) {
@@ -1759,7 +1762,7 @@
         cycleTickNo++;
         if (resetState) stepReset(tickMs);
         else {
-          if (heapActive || Math.abs(windNow) > 0.1 || grainCount > heapCap) heapTick();
+          if (heapActive || Math.abs(windNow) >= 0.35 || grainCount > heapCap) heapTick();
           cycleTick(tickMs);
         }
       }
@@ -4592,7 +4595,8 @@
     syncCmd();
     if (chars.length === 0) return;                    // 남은 글자가 없으면 아무것도 만들지 않는다
     spawnText(chars);
-    redrawIfPaused();
+    if (!running && !reducedMotion) start();
+    else redrawIfPaused();
   });
 
   // 모바일 키보드가 열리면 명령줄 바를 키보드 위로 올린다 (입력이 실제로 포커스된 경우에만)
@@ -4743,7 +4747,24 @@
       if (!halfRate && enough && drawCost > MOTION.FRAME_SKIP_MS) halfRate = true;
       else if (halfRate && (!enough || drawCost < MOTION.FRAME_RECOVER_MS)) halfRate = false;
     }
-    requestAnimationFrame(frame);
+    rafId = requestAnimationFrame(frame);
+  }
+
+  const pauseBtn = document.getElementById('pauseBtn');
+  let rafId = 0;
+
+  function syncPauseBtn() {
+    if (!pauseBtn) return;
+    pauseBtn.textContent = running ? '[ Pause ]' : '[ Play ]';
+    pauseBtn.setAttribute('aria-pressed', String(!running));
+    pauseBtn.setAttribute('aria-label', running ? 'Pause ambient animation' : 'Resume ambient animation');
+  }
+
+  function pause() {
+    if (!running) return;
+    running = false;
+    if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+    syncPauseBtn();
   }
 
   function start() {
@@ -4755,9 +4776,18 @@
     lastTime = performance.now();
     lastSpawn = lastTime;
     lastDraw = lastTime;
-    requestAnimationFrame(frame);
+    lastSkyTick = lastTime;
+    lastRestTick = lastTime;
+    syncPauseBtn();
+    rafId = requestAnimationFrame(frame);
   }
   startBtn.addEventListener('click', start);
+  if (pauseBtn) {
+    pauseBtn.addEventListener('click', function () {
+      if (running) pause();
+      else start();
+    });
+  }
 
   // ---- 테스트용 공개 값 ----
   const debug = {
@@ -4923,6 +4953,7 @@
   if (reducedMotion) {
     // 동작 줄이기: 멈춘 화면 한 장만 그리고 Start 버튼을 보여 준다
     startBtn.hidden = false;
+    syncPauseBtn();
     skyBegin();                                // 밤이면 별자리 하나를 다 그려진 모습으로 보여 준다
     redrawIfPaused();
   } else {
