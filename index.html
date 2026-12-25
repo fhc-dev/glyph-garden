@@ -312,7 +312,7 @@
     <div class="editorial-container">
       <div class="section-bar">
         <h2 class="section-label" id="work-heading">Selected Work</h2>
-        <span class="section-count" aria-hidden="true">01 — 03</span>
+        <span class="section-count" aria-hidden="true">01 — 04</span>
       </div>
 
       <div class="project-list">
@@ -337,8 +337,29 @@
           </div>
         </article>
 
-        <article class="project-row" id="project-folio-card">
+        <article class="project-row" id="project-beamfield">
           <div class="project-index" aria-hidden="true">02</div>
+          <div class="project-content">
+            <div class="project-head">
+              <h3 class="project-title">BeamField</h3>
+              <div class="project-links">
+                <a href="https://fhc-dev.github.io/beamfield/" target="_blank" rel="noopener noreferrer">Live Demo ↗</a>
+                <span class="link-sep" aria-hidden="true">·</span>
+                <a href="https://github.com/fhc-dev/beamfield" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+              </div>
+            </div>
+            <p class="project-subtitle">Pure WebGL2 + GLSL 3D volumetric ray marching renderer for 5G Massive MIMO phased-array beamforming</p>
+            <p class="project-stack">WebGL2<span class="stack-sep" aria-hidden="true">·</span>GLSL 300 es<span class="stack-sep" aria-hidden="true">·</span>TypeScript<span class="stack-sep" aria-hidden="true">·</span>React<span class="stack-sep" aria-hidden="true">·</span>Vite<span class="stack-sep" aria-hidden="true">·</span>Vitest</p>
+            <ul class="project-highlights">
+              <li><span><strong>Zero-engine GLSL volumetric ray marcher</strong>: custom raw <code>WebGL2</code> + <code>GLSL ES 3.00</code> ray marching shader with Beer-Lambert optical accumulation, ACES tone mapping, phase-colored antenna lattice, and X/Y/Z cross-section slicing (<code>84 KB</code> gzipped, no Three.js).</span></li>
+              <li><span><strong>5G NR Massive MIMO &amp; Dual-Beam MU-MIMO</strong>: real-time steering across <code>4×4</code>–<code>16×16</code> Uniform Planar Arrays for <code>3.5 GHz Sub-6</code> and <code>28 GHz mmWave</code> with complex-weight dual-beam superposition.</span></li>
+              <li><span><strong>Tapering, grating lobes &amp; live RF metrics</strong>: interactive <code>Uniform</code>, <code>Hann</code>, <code>Hamming</code>, and <code>Chebyshev</code> sidelobe suppression, <code>d/λ</code> grating-lobe threshold detection, and synchronized <code>Directivity (dBi)</code>, <code>HPBW</code>, <code>SLL</code>, and 2D polar cuts.</span></li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="project-row" id="project-folio-card">
+          <div class="project-index" aria-hidden="true">03</div>
           <div class="project-content">
             <div class="project-head">
               <h3 class="project-title">Folio Card</h3>
@@ -359,7 +380,7 @@
         </article>
 
         <article class="project-row" id="project-glyph-garden">
-          <div class="project-index" aria-hidden="true">03</div>
+          <div class="project-index" aria-hidden="true">04</div>
           <div class="project-content">
             <div class="project-head">
               <h3 class="project-title">Glyph Garden</h3>
