@@ -37,18 +37,26 @@
   pointer-events: none;
 }
 
+/* Subtle top fade backdrop keeps name, subtitle, and links crisp over ASCII sky */
 .hero-header {
   position: absolute;
-  top: calc(var(--lh) + var(--safe-t) + 14px);
-  left: max(var(--pad), var(--safe-l));
-  right: max(var(--pad), var(--safe-r));
+  top: calc(var(--lh) + var(--safe-t));
+  left: 0;
+  right: 0;
+  padding: 14px max(var(--pad), var(--safe-r)) 28px max(var(--pad), var(--safe-l));
+  background: linear-gradient(
+    to bottom,
+    rgba(14, 15, 14, 0.94) 0%,
+    rgba(14, 15, 14, 0.82) 58%,
+    rgba(14, 15, 14, 0) 100%
+  );
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas:
     "name nav"
     "sub  sub";
   align-items: baseline;
-  gap: 4px 16px;
+  gap: 5px 16px;
 }
 
 .hero-name {
@@ -60,7 +68,6 @@
   line-height: 1.3;
   letter-spacing: -0.02em;
   color: var(--fg-strong);
-  text-shadow: 0 1px 10px rgba(14, 15, 15, 0.85);
 }
 
 .hero-subtitle {
@@ -72,7 +79,6 @@
   line-height: 1.45;
   letter-spacing: 0.01em;
   color: var(--muted);
-  text-shadow: 0 1px 10px rgba(14, 15, 15, 0.9);
 }
 
 .hero-nav {
@@ -94,7 +100,6 @@
   padding: 2px 0;
   border-bottom: 1px solid transparent;
   transition: color 0.15s ease, border-color 0.15s ease;
-  text-shadow: 0 1px 10px rgba(14, 15, 15, 0.9);
 }
 
 .hero-nav a:hover,
@@ -111,7 +116,7 @@
 
 @media (min-width: 600px) {
   .hero-header {
-    top: calc(var(--lh) + var(--safe-t) + 18px);
+    padding: 18px max(var(--pad), var(--safe-r)) 28px max(var(--pad), var(--safe-l));
     grid-template-areas:
       "name nav"
       "sub  nav";
@@ -132,44 +137,85 @@
   }
 }
 
-/* Quiet scroll cue sitting cleanly above the command bar */
-.hero-scroll {
-  position: absolute;
-  right: max(var(--pad), var(--safe-r));
-  bottom: calc(40px + var(--safe-b) + 12px);
-  pointer-events: auto;
+/* Selected Work link integrated into the right side of the bottom terminal prompt bar */
+.cmd-work-link {
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  gap: 0.6ch;
-  padding: 5px 11px;
+  gap: 0.45ch;
+  height: 100%;
+  padding-left: 12px;
+  margin-left: 6px;
+  border-left: 1px solid var(--line);
   font-family: var(--font-mono);
   font-size: 12px;
-  line-height: 1.25;
-  letter-spacing: 0.03em;
+  line-height: 1;
+  letter-spacing: 0.025em;
   color: var(--fg);
   text-decoration: none;
-  background: rgba(14, 15, 15, 0.82);
-  background: color-mix(in srgb, var(--bg-0) 82%, transparent);
-  border: 1px solid var(--line);
-  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+  white-space: nowrap;
+  transition: color 0.15s ease;
 }
 
-.hero-scroll:hover,
-.hero-scroll:focus-visible {
+.cmd-work-link:hover,
+.cmd-work-link:focus-visible {
   color: var(--accent);
-  border-color: var(--line-strong);
-  background: var(--bg-1);
   outline: none;
 }
 
-.hero-scroll:focus-visible {
-  outline: 1px solid var(--accent);
-  outline-offset: 2px;
+.cmd-work-link:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 @media (min-width: 600px) {
-  .hero-scroll {
-    bottom: calc(40px + var(--safe-b) + 16px);
+  .cmd-work-link {
+    padding-left: 16px;
+    margin-left: 10px;
+    font-size: 12.5px;
+  }
+}
+
+/* Status bar controls toggle button */
+.status-toggle {
+  pointer-events: auto;
+  height: calc(var(--lh) - 1px);
+  padding: 0 0.5ch;
+  margin: 0 0 0 auto;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  line-height: calc(var(--lh) - 1px);
+  color: var(--muted);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.15s ease, background-color 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (min-width: 900px) {
+  .status-toggle {
+    margin-left: 0;
+  }
+}
+
+.status-toggle:hover,
+.status-toggle:focus-visible {
+  color: var(--accent);
+  outline: none;
+}
+
+.status-toggle[aria-expanded="true"] {
+  color: var(--accent);
+}
+
+.narrow-only {
+  display: inline;
+}
+
+@media (min-width: 600px) {
+  .narrow-only {
+    display: none;
   }
 }
 
@@ -459,7 +505,8 @@
   }
 
   .hero-nav a,
-  .hero-scroll,
+  .cmd-work-link,
+  .status-toggle,
   .project-links a,
   .footer-links a {
     transition: none;

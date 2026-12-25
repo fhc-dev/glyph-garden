@@ -50,12 +50,15 @@
     -webkit-text-size-adjust: 100%;
   }
 
+  /* Critical Hero height inline so initial /#work hash navigation lands accurately before external CSS loads */
+  .hero { position: relative; width: 100%; height: 100vh; height: 100svh; min-height: 520px; overflow: hidden; }
+
   /* 장면은 히어로 섹션 전체. touch-action: pan-y → 세로 스크롤 허용 */
   #scene { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; display: block; touch-action: pan-y; }
 
   /* ===== 상태줄 (한 줄, 24px) ===== */
   #status {
-    position: absolute; top: 0; left: 0; right: 0; z-index: 6;
+    position: absolute; top: 0; left: 0; right: 0; z-index: 10;
     height: calc(var(--lh) + var(--safe-t));
     padding: var(--safe-t) max(var(--pad), var(--safe-r)) 0 max(var(--pad), var(--safe-l));
     display: flex; gap: 0 1ch;
@@ -81,18 +84,20 @@
     100% { text-shadow: none; }
   }
 
-  /* ===== 컨트롤 패널 (터미널 창 프레임) ===== */
+  /* ===== 컨트롤 패널 (터미널 창 프레임 — 기본 숨김, 상단 바 토글로 열기) ===== */
   #panel {
-    position: absolute; z-index: 6;
-    top: calc(var(--lh) + var(--safe-t) + 74px);
-    left: max(var(--pad), var(--safe-l));
+    position: absolute; z-index: 9;
+    top: calc(var(--lh) + var(--safe-t) + 8px);
+    right: max(var(--pad), var(--safe-r));
+    left: auto;
     max-width: min(66ch, calc(100vw - 2 * var(--pad)));
     background: var(--bg-1);
     border: 1px solid var(--line-strong); border-radius: 6px;
-    box-shadow: 0 2px 1px rgba(8, 9, 9, 0.36);
-    pointer-events: none;       /* 프레임은 터치를 통과시키고 컨트롤만 입력을 받는다 */
-    animation: appear 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    box-shadow: 0 4px 16px rgba(8, 9, 9, 0.55);
+    pointer-events: auto;
+    animation: appear 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
+  #panel.collapsed { display: none; }
   .titlebar {
     display: flex; align-items: center; justify-content: space-between; gap: 16px;
     height: var(--tap); padding-left: 16px;
@@ -103,7 +108,6 @@
     display: flex; flex-wrap: wrap; gap: 0 8px; padding: 8px;
     animation: appear 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
-  #panel.collapsed .panel-body { display: none; }
   @keyframes appear { from { opacity: 0; transform: translateY(-4px); } }
 
   /* ===== 괄호 버튼 ===== */
@@ -158,7 +162,8 @@
     overflow: hidden; white-space: pre;
   }
   #cmdBar .mirror > * { flex-shrink: 0; }
-  #cmdBar .cursor { color: var(--accent); animation: blink 1s steps(1) infinite; }
+  #cmdBar .cursor { color: var(--accent); opacity: 0.45; }
+  #cmdBar:focus-within .cursor { opacity: 1; animation: blink 1s steps(1) infinite; }
   #cmdBar .placeholder { color: var(--muted); }
   #cmdBar input {
     position: absolute; inset: 0; width: 100%; height: 100%;
@@ -239,29 +244,27 @@
         <a href="mailto:swlee.dev.9511@gmail.com">Email</a>
       </nav>
     </div>
-
-    <a class="hero-scroll" href="#work" id="scrollToWork">Selected Work ↓</a>
   </header>
 
-  <div id="panel" lang="ko">
+  <div id="panel" class="collapsed">
     <div class="titlebar">
       <span>glyph.sh<span id="restLamp">eye rest</span></span>
-      <button class="btn" id="foldBtn" type="button" aria-expanded="false" aria-controls="panelBody" aria-label="패널 접기/펴기">[ + ]</button>
+      <button class="btn" id="panelCloseBtn" type="button" aria-label="Close controls">[ x ]</button>
     </div>
     <div class="panel-body" id="panelBody">
-      <label class="btn">[ 날씨:
+      <label class="btn">[ weather:
         <select id="picker">
-          <option value="clear">맑음</option>
-          <option value="rain">비</option>
-          <option value="snow">눈</option>
-          <option value="wind">바람</option>
-          <option value="storm">폭풍</option>
-          <option value="fog">안개</option>
+          <option value="clear">clear</option>
+          <option value="rain">rain</option>
+          <option value="snow">snow</option>
+          <option value="wind">wind</option>
+          <option value="storm">storm</option>
+          <option value="fog">fog</option>
         </select>&nbsp;]
       </label>
-      <button class="btn" id="weatherBtn" type="button">[ 내 날씨 적용 ]</button>
+      <button class="btn" id="weatherBtn" type="button">[ live weather ]</button>
       <button class="btn" id="gravBtn" type="button">[ gravity: ↓ ]</button>
-      <button class="btn" id="tiltBtn" type="button" hidden>[ 기울기 켜기 ]</button>
+      <button class="btn" id="tiltBtn" type="button" hidden>[ tilt: off ]</button>
       <button class="btn" id="motionBtn" type="button">[ motion: natural ]</button>
       <button class="btn" id="scriptBtn" type="button">[ script: mix    ]</button>
       <button class="btn" id="themeBtn" type="button">[ theme: amber ]</button>
@@ -275,21 +278,24 @@
   </div>
 
   <div id="status">
-    <span class="path">~/lilo $</span>
+    <span class="path">~/sangwha $</span>
     <span class="wide">weather <span id="mode">--manual</span></span>
     <span class="sep">│</span><span id="hudTime"></span>
     <span class="sep">│</span><span id="hudMoon"></span>
     <span class="sep">│</span><span id="hudWx"></span><span id="hudWind" class="wide"></span>
     <span class="hints wider"><span class="key">←↑↓→</span> gravity <span class="key">enter</span> drop</span>
+    <span class="sep wider">│</span>
+    <button class="status-toggle" id="foldBtn" type="button" aria-expanded="false" aria-controls="panel" aria-label="Toggle garden controls"><span class="wide">[ controls ]</span><span class="narrow-only">[ + ]</span></button>
   </div>
 
   <form id="cmdBar">
     <span class="gt">&gt;</span>
     <span class="field">
-      <span class="mirror" id="cmdMirror"><span id="cmdText"></span><span class="cursor">█</span><span class="placeholder" id="cmdHint"> type something and press enter</span></span>
+      <span class="mirror" id="cmdMirror"><span id="cmdText"></span><span class="cursor">█</span><span class="placeholder" id="cmdHint"> type<span class="wide"> something and press enter</span><span class="narrow-only"> to drop</span></span></span>
       <input id="cmdInput" type="text" maxlength="40" autocomplete="off" autocapitalize="off"
-             autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="떨어뜨릴 글자 입력">
+             autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Type characters to drop into the garden">
     </span>
+    <a class="cmd-work-link" href="#work" id="scrollToWork">Selected Work ↓</a>
   </form>
 
   <button class="btn" id="startBtn" type="button" hidden>[ Start ]</button>
@@ -370,18 +376,18 @@
   </div>
 </footer>
 
-<div id="resetDlg" lang="ko" hidden>
-  <div class="dlg" role="dialog" aria-modal="true" aria-label="정원 초기화 확인" aria-describedby="dlgText">
+<div id="resetDlg" hidden>
+  <div class="dlg" role="dialog" aria-modal="true" aria-label="Confirm garden reset" aria-describedby="dlgText">
     <div class="titlebar">
       <span>reset.sh</span>
-      <button class="btn" id="dlgClose" type="button" aria-label="닫기">[ x ]</button>
+      <button class="btn" id="dlgClose" type="button" aria-label="Close">[ x ]</button>
     </div>
     <div class="dlg-body">
-      <p id="dlgText">정원을 초기화할까요?</p>
-      <p class="dlg-note">흙과 식물이 모두 사라지고 새로 시작해요.</p>
+      <p id="dlgText">Reset the garden?</p>
+      <p class="dlg-note">All accumulated soil and plants will clear and start fresh.</p>
       <div class="dlg-actions">
-        <button class="btn" id="dlgCancel" type="button">[ 취소 ]</button>
-        <button class="btn" id="dlgOk" type="button">[ 초기화 ]</button>
+        <button class="btn" id="dlgCancel" type="button">[ cancel ]</button>
+        <button class="btn" id="dlgOk" type="button">[ reset ]</button>
       </div>
     </div>
   </div>
@@ -3618,7 +3624,7 @@
   // =====================================================
   // 8. 날씨
   // =====================================================
-  const LABELS = { clear: '맑음', rain: '비', snow: '눈', wind: '바람', storm: '폭풍', fog: '안개' };
+  const LABELS = { clear: 'clear', rain: 'rain', snow: 'snow', wind: 'wind', storm: 'storm', fog: 'fog' };
 
   // 수동 선택용 값. API 응답(current)과 같은 모양이라 mapWeather를 그대로 쓴다
   const PRESETS = {
@@ -3637,7 +3643,7 @@
     const dir = Number(api.wind_direction_10m) || 0;              // 바람이 불어오는 방향(도)
     const temp = api.temperature_2m;
 
-    // WMO 날씨 코드 → 종류 (구름 1~3은 맑음으로 처리)
+    // WMO 날씨 코드 → 종류 (구름 1~3은 clear 물리로 두고 라벨만 cloudy)
     let kind = 'clear';
     if (code === 45 || code === 48) kind = 'fog';
     else if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) kind = 'rain';
@@ -3650,7 +3656,7 @@
 
     return {
       kind: kind,
-      label: LABELS[kind],
+      label: (kind === 'clear' && code >= 1 && code <= 3) ? 'cloudy' : LABELS[kind],
       rain: kind === 'storm' ? 1 : (kind === 'rain' ? (code <= 57 ? 0.4 : 0.8) : 0),
       snow: kind === 'snow' ? 0.7 : 0,
       windX: windX,                          // 바람 (m/s, 부호 있음). 물리에서는 windX / 12를 쓴다
@@ -3752,7 +3758,7 @@
   // =====================================================
   // 9. 시간과 달 (네트워크 없음, 기기 시계만 사용)
   // =====================================================
-  const MOON_NAMES = ['삭', '초승달', '상현달', '차오르는 달', '보름달', '기우는 달', '하현달', '그믐달'];
+  const MOON_NAMES = ['New Moon', 'Waxing Crescent', 'First Quarter', 'Waxing Gibbous', 'Full Moon', 'Waning Gibbous', 'Last Quarter', 'Waning Crescent'];
 
   // 순수 함수: 날짜 → 달 위상. 평균 삭망월로 계산한 근사값(하루쯤 어긋날 수 있음)
   function moonPhase(date) {
@@ -4223,11 +4229,11 @@
     const temp = weather.tempC !== null ? ' ' + weather.tempC + '°C' : '';
     let main, extra = '';
     if (manual && shower > 0) {
-      main = '지나가는 비';                              // 오래 가물면 저절로 지나가는 가는 비
+      main = 'light shower';                            // 오래 가물면 저절로 지나가는 가는 비
     } else if (manual) {
-      main = weather.label + ' (수동)';                 // 수동 선택은 숫자를 보여 주지 않는다
+      main = weather.label + ' (manual)';               // 수동 선택은 숫자를 보여 주지 않는다
     } else if (weather.kind === 'wind') {
-      main = '바람 ' + weather.windSpeed + 'm/s' + temp; // 바람은 라벨과 풍속을 한 번에
+      main = 'wind ' + weather.windSpeed + 'm/s' + temp; // 바람은 라벨과 풍속을 한 번에
     } else {
       main = weather.label + temp;
       extra = weather.windSpeed + 'm/s';                // 넓은 화면에서만 보인다
@@ -4276,11 +4282,11 @@
   // 위치는 이 버튼을 눌렀을 때만 요청한다. 좌표는 저장하지도 로그로 남기지도 않는다
   weatherBtn.addEventListener('click', function () {
     if (!('geolocation' in navigator)) {
-      fail('이 브라우저에서는 위치를 쓸 수 없어요. 날씨를 직접 골라 주세요.');
+      fail('Geolocation unavailable — choose weather manually.');
       return;
     }
     weatherBtn.disabled = true;
-    msg.textContent = '날씨 불러오는 중…';
+    msg.textContent = 'fetching weather…';
 
     navigator.geolocation.getCurrentPosition(async function (pos) {
       try {
@@ -4301,22 +4307,30 @@
         weatherBtn.disabled = false;
         setWeather(cfg, false);
       } catch (err) {
-        fail('날씨를 불러오지 못했어요. 직접 골라 주세요.');
+        fail('Could not fetch live weather — choose manually.');
       }
     }, function () {
-      fail('위치를 확인할 수 없어요. 날씨를 직접 골라 주세요.');
+      fail('Location permission denied — choose weather manually.');
     }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 });
   });
 
   // ---- 패널 접기/펴기 ----
+  const panelCloseBtn = document.getElementById('panelCloseBtn');
   function setCollapsed(collapsed) {
     panel.classList.toggle('collapsed', collapsed);
-    foldBtn.textContent = collapsed ? '[ + ]' : '[ - ]';
+    foldBtn.innerHTML = collapsed
+      ? '<span class="wide">[ controls ]</span><span class="narrow-only">[ + ]</span>'
+      : '<span class="wide">[ close ]</span><span class="narrow-only">[ x ]</span>';
     foldBtn.setAttribute('aria-expanded', String(!collapsed));
   }
   foldBtn.addEventListener('click', function () {
     setCollapsed(!panel.classList.contains('collapsed'));
   });
+  if (panelCloseBtn) {
+    panelCloseBtn.addEventListener('click', function () {
+      setCollapsed(true);
+    });
+  }
 
   // ---- 중력 방향 (버튼, 화살표 키). 실제 중력은 stepPhysics에서 목표로 서서히 이동 ----
   const GRAVITY_DIRS = [
@@ -4379,7 +4393,7 @@
   function disableTilt() {
     window.removeEventListener('deviceorientation', onTilt);
     tiltOn = false;
-    tiltBtn.textContent = '[ 기울기 켜기 ]';
+    tiltBtn.textContent = '[ tilt: off ]';
     applyGravityDir();                         // 버튼으로 고른 방향으로 되돌린다
   }
 
@@ -4392,24 +4406,24 @@
         if (typeof DeviceOrientationEvent.requestPermission === 'function') {
           const result = await DeviceOrientationEvent.requestPermission();
           if (result !== 'granted') {
-            msg.textContent = '기울기 권한이 없어요. gravity 버튼을 써 주세요.';
+            msg.textContent = 'Tilt permission denied — use gravity button.';
             return;
           }
         }
       } catch (err) {
-        msg.textContent = '기울기를 켤 수 없어요. gravity 버튼을 써 주세요.';
+        msg.textContent = 'Tilt unavailable — use gravity button.';
         return;
       }
       tiltOn = true;
       tiltSeen = false;
       msg.textContent = '';
-      tiltBtn.textContent = '[ 기울기 끄기 ]';
+      tiltBtn.textContent = '[ tilt: on  ]';
       window.addEventListener('deviceorientation', onTilt);
       // 센서 값이 오지 않으면(데스크톱 등) 조용히 끈다
       setTimeout(function () {
         if (tiltOn && !tiltSeen) {
           disableTilt();
-          msg.textContent = '기울기 센서를 찾지 못했어요. gravity 버튼이나 화살표 키를 써 주세요.';
+          msg.textContent = 'No tilt sensor detected — use gravity button or arrow keys.';
         }
       }, 2000);
     });
@@ -4443,7 +4457,7 @@
     scriptBtn.textContent = '[ script: ' + scriptMode.padEnd(6) + ' ]';   // 가장 긴 이름에 맞춰 폭 고정
   });
 
-  // ---- 리셋 확인 창: [ reset ]을 누르면 뜨고, [ 초기화 ]를 눌러야 실제로 리셋한다 ----
+  // ---- 리셋 확인 창: [ reset ]을 누르면 뜨고, [ reset ]을 눌러야 실제로 리셋한다 ----
   // 취소, [ x ], 배경 누르기, Escape는 아무것도 하지 않고 닫는다. 장면은 뒤에서 계속 움직인다
   const dlgButtons = [dlgClose, dlgCancel, dlgOk];     // Tab으로 도는 순서
 
@@ -4451,14 +4465,14 @@
     if (dialogOpen) return;
     dialogOpen = true;
     resetDlg.hidden = false;
-    dlgCancel.focus();                                 // 기본 초점은 취소
+    dlgCancel.focus({ preventScroll: true });          // 기본 초점은 취소
   }
 
   function closeResetDialog(confirmed) {
     if (!dialogOpen) return;
     dialogOpen = false;
     resetDlg.hidden = true;
-    resetBtn.focus();                                  // 초점을 [ reset ] 버튼으로 되돌린다
+    resetBtn.focus({ preventScroll: true });           // 초점을 [ reset ] 버튼으로 되돌린다
     if (confirmed === true) startReset();
   }
 
@@ -4477,7 +4491,7 @@
     e.preventDefault();
     const at = dlgButtons.indexOf(document.activeElement);
     const next = at < 0 ? 1 : (at + (e.shiftKey ? dlgButtons.length - 1 : 1)) % dlgButtons.length;
-    dlgButtons[next].focus();
+    dlgButtons[next].focus({ preventScroll: true });
   }, true);
 
   // ---- 테마와 CRT ----
@@ -4579,15 +4593,24 @@
     redrawIfPaused();
   });
 
-  // 모바일 키보드가 열리면 명령줄 바를 키보드 위로 올린다
+  // 모바일 키보드가 열리면 명령줄 바를 키보드 위로 올린다 (입력이 실제로 포커스된 경우에만)
   if (window.visualViewport) {
     const vv = window.visualViewport;
     const liftBar = function () {
+      if (document.activeElement !== cmdInput) { cmdBar.style.transform = ''; return; }
       const hiddenBelow = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
       cmdBar.style.transform = hiddenBelow > 0 ? 'translateY(' + (-hiddenBelow) + 'px)' : '';
     };
     vv.addEventListener('resize', liftBar);
     vv.addEventListener('scroll', liftBar);
+  }
+
+  // Blur prompt input when navigating down to Selected Work so focus never pulls scroll back up
+  const scrollToWorkEl = document.getElementById('scrollToWork');
+  if (scrollToWorkEl) {
+    scrollToWorkEl.addEventListener('click', function () {
+      if (document.activeElement === cmdInput) cmdInput.blur();
+    });
   }
 
   // ---- 부트 로그 (동작 줄이기 설정이면 건너뜀) ----
@@ -4629,19 +4652,19 @@
     gridW = cols * cellW;
     mouse.pixelRatio = dpr;                    // 마우스 좌표를 CSS px로 맞춘다
 
-    // 물리 공간: 상태줄 아래부터 명령줄 바 위까지.
+    // 물리 공간: 히어로 헤더 아래부터 명령줄 바 위까지.
     // 바닥은 16px 격자 줄에 맞춘다: 맨 아랫줄(floorRow - 1)이 통째로 명령줄 바 위에 놓인다
-    topY = statusEl.offsetHeight;
+    if (heroHeaderEl && heroHeaderEl.offsetHeight > 0) {
+      // Subtract the transparent bottom fade tail (20px) so glyphs spawn right below the header text
+      topY = Math.max(statusEl.offsetHeight, heroHeaderEl.offsetTop + heroHeaderEl.offsetHeight - 20);
+      moonRow = Math.ceil((topY + 4) / CELL_H);
+    } else {
+      topY = statusEl.offsetHeight;
+      moonRow = Math.ceil(topY / CELL_H);      // 달은 상태줄 바로 아래
+    }
     floorRow = Math.max(6, Math.floor((H - cmdBar.offsetHeight) / CELL_H));
     floorY = floorRow * CELL_H;
     rows = floorRow;                           // 바닥 아래로는 아무것도 그리지 않는다
-    if (heroHeaderEl) {
-      const headerBottom = heroHeaderEl.offsetTop + heroHeaderEl.offsetHeight;
-      panel.style.top = (headerBottom + 12) + 'px';
-      moonRow = Math.ceil((headerBottom + 8) / CELL_H);
-    } else {
-      moonRow = Math.ceil(topY / CELL_H);      // 달은 상태줄 바로 아래
-    }
 
     allocGrid();
     resetSky();
@@ -4901,8 +4924,18 @@
     skyBegin();                                // 밤이면 별자리 하나를 다 그려진 모습으로 보여 준다
     redrawIfPaused();
   } else {
-    runBootLog();
     start();
+  }
+
+  // Ensure direct hash visits (e.g. /#work) land cleanly on the target section without focus-hijack back to the Hero
+  if (location.hash && location.hash.length > 1) {
+    const hashTarget = document.getElementById(location.hash.slice(1));
+    if (hashTarget) {
+      if (document.activeElement === cmdInput) cmdInput.blur();
+      requestAnimationFrame(function () {
+        hashTarget.scrollIntoView({ behavior: 'auto', block: 'start' });
+      });
+    }
   }
 })();
 </script>
