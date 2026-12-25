@@ -176,12 +176,25 @@
   }
 }
 
-/* Status bar controls toggle button */
+/* Status bar action controls (Pause/Play + Controls toggle) */
+.status-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4ch;
+  margin-left: auto;
+}
+
+@media (min-width: 900px) {
+  .status-actions {
+    margin-left: 0;
+  }
+}
+
 .status-toggle {
   pointer-events: auto;
   height: calc(var(--lh) - 1px);
-  padding: 0 0.5ch;
-  margin: 0 0 0 auto;
+  padding: 0 0.45ch;
+  margin: 0;
   border: 0;
   background: transparent;
   font: inherit;
@@ -193,19 +206,14 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-@media (min-width: 900px) {
-  .status-toggle {
-    margin-left: 0;
-  }
-}
-
 .status-toggle:hover,
 .status-toggle:focus-visible {
   color: var(--accent);
   outline: none;
 }
 
-.status-toggle[aria-expanded="true"] {
+.status-toggle[aria-expanded="true"],
+.status-toggle[aria-pressed="true"] {
   color: var(--accent);
 }
 
