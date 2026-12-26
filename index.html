@@ -63,7 +63,7 @@
   }
 
   /* Critical Hero height inline so initial /#work hash navigation lands accurately before external CSS loads */
-  .hero { position: relative; width: 100%; height: 100vh; height: 100svh; min-height: 520px; overflow: hidden; }
+  .hero { position: relative; width: 100%; height: 75vh; height: 75svh; min-height: 540px; max-height: 740px; overflow: hidden; }
 
   /* 장면은 히어로 섹션 전체. touch-action: pan-y → 세로 스크롤 허용 */
   #scene { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; display: block; touch-action: pan-y; }
@@ -167,15 +167,26 @@
     font-size: var(--t-prompt); line-height: 28px;
   }
   #cmdBar .gt { color: var(--accent); }
-  #cmdBar .field { position: relative; flex: 1; min-width: 0; height: 100%; }
+  #cmdBar .field {
+    position: relative; flex: 1; min-width: 0; height: 28px;
+    border-radius: 2px;
+    transition: background-color 0.15s ease;
+  }
+  #cmdBar .field:focus-within {
+    background: rgba(255, 176, 0, 0.08);
+    background: color-mix(in srgb, var(--accent) 8%, transparent);
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
   /* 실제 input은 투명하게 덮고, 글자와 블록 커서는 mirror에 따로 그린다 */
   #cmdBar .mirror {
     position: absolute; inset: 0; display: flex; align-items: center;
+    padding: 0 4px;
     overflow: hidden; white-space: pre;
   }
   #cmdBar .mirror > * { flex-shrink: 0; }
   #cmdBar .cursor { color: var(--accent); opacity: 0.45; }
-  #cmdBar:focus-within .cursor { opacity: 1; animation: blink 1s steps(1) infinite; }
+  #cmdBar .field:focus-within .cursor { opacity: 1; animation: blink 1s steps(1) infinite; }
   #cmdBar .placeholder { color: var(--muted); }
   #cmdBar input {
     position: absolute; inset: 0; width: 100%; height: 100%;
@@ -237,7 +248,7 @@
   /* 동작 줄이기: 움직이는 효과를 모두 끈다 */
   @media (prefers-reduced-motion: reduce) {
     #panel, .panel-body, .dlg, #status.glitch, #cmdBar .cursor { animation: none; }
-    .btn { transition: none; }
+    .btn, #cmdBar .field { transition: none; }
   }
 </style>
 <link rel="stylesheet" href="portfolio.css">
@@ -294,11 +305,11 @@
   <div id="status">
     <span class="path">~/sangwha $</span>
     <span class="wide">weather <span id="mode">--manual</span></span>
-    <span class="sep">│</span><span id="hudTime"></span>
-    <span class="sep">│</span><span id="hudMoon"></span>
-    <span class="sep wide">│</span><span id="hudWx" class="wide"></span><span id="hudWind" class="wide"></span>
+    <span class="sep" aria-hidden="true">│</span><span id="hudTime"></span>
+    <span class="sep" aria-hidden="true">│</span><span id="hudMoon"></span>
+    <span class="sep wide" aria-hidden="true">│</span><span id="hudWx" class="wide"></span><span id="hudWind" class="wide"></span>
     <span class="hints wider"><span class="key">←↑↓→</span> gravity <span class="key">enter</span> drop</span>
-    <span class="sep wider">│</span>
+    <span class="sep wider" aria-hidden="true">│</span>
     <span class="status-actions">
       <button class="status-toggle" id="pauseBtn" type="button" aria-pressed="false" aria-label="Pause ambient animation">[ Pause ]</button>
       <button class="status-toggle" id="foldBtn" type="button" aria-expanded="false" aria-controls="panel" aria-label="Toggle garden controls"><span class="wide">[ controls ]</span><span class="narrow-only">[ + ]</span></button>
@@ -306,9 +317,9 @@
   </div>
 
   <form id="cmdBar">
-    <span class="gt">&gt;</span>
+    <span class="gt" aria-hidden="true">&gt;</span>
     <span class="field">
-      <span class="mirror" id="cmdMirror"><span id="cmdText"></span><span class="cursor">█</span><span class="placeholder" id="cmdHint"> type<span class="wide"> something and press enter</span><span class="narrow-only"> to drop</span></span></span>
+      <span class="mirror" id="cmdMirror" aria-hidden="true"><span id="cmdText"></span><span class="cursor">█</span><span class="placeholder" id="cmdHint"> type<span class="wide"> something and press enter</span><span class="narrow-only"> to drop</span></span></span>
       <input id="cmdInput" type="text" maxlength="40" autocomplete="off" autocapitalize="off"
              autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Type characters to drop into the garden">
     </span>
